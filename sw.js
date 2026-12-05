@@ -1,7 +1,7 @@
 // Permet à l'application de fonctionner sans Internet sur l'iPad.
 // Stratégie : on prend la version en ligne si possible (pour recevoir les mises à jour),
 // sinon la copie gardée dans l'iPad. Les données des patients ne passent jamais ici.
-const CACHE = 'recus-202612050858';
+const CACHE = 'recus-202612050914';
 const FICHIERS = ['./', './index.html', './manifest.webmanifest', './icone-180.png', './icone-192.png', './icone-512.png'];
 
 // « reload » / « no-cache » : on contourne la mémoire cache du navigateur (GitHub la garde 10 minutes)

@@ -438,7 +438,7 @@
 
   <!-- ======================= PARAMÈTRES ======================= -->
   <section id="vue-parametres" class="vue" hidden>
-    <h2>Paramètres <span class="facultatif" style="font-size:14px">— chaque changement est enregistré automatiquement · version du 5 décembre 2026, 8 h 58</span></h2>
+    <h2>Paramètres <span class="facultatif" style="font-size:14px">— chaque changement est enregistré automatiquement · version du 5 décembre 2026, 9 h 14</span></h2>
     <div class="parametres-grille">
 
       <div class="carte">
@@ -448,7 +448,7 @@
         <div class="champ"><label>Adresse (ligne 1)</label><input type="text" data-param="praticien.adresse1"></div>
         <div class="champ"><label>Adresse (ligne 2 : ville, province, code postal)</label><input type="text" data-param="praticien.adresse2"></div>
         <div class="grille-2">
-          <div class="champ"><label>Téléphone</label><input type="tel" data-param="praticien.telephone"></div>
+          <div class="champ"><label>Téléphone</label><input type="tel" data-param="praticien.telephone" data-tel placeholder="514-555-1234"></div>
           <div class="champ"><label>Courriel</label><input type="email" data-param="praticien.courriel"></div>
         </div>
       </div>
@@ -581,7 +581,7 @@
     </div>
     <div class="grille-2">
       <div class="champ"><label>Courriel</label><input type="email" name="courriel" autocomplete="off"></div>
-      <div class="champ"><label>Cellulaire</label><input type="tel" name="cellulaire" autocomplete="off"></div>
+      <div class="champ"><label>Cellulaire</label><input type="tel" name="cellulaire" autocomplete="off" data-tel placeholder="514-555-1234"></div>
     </div>
     <div class="champ"><label>Payé par <span class="facultatif">(si une autre personne paie habituellement, ex. un parent)</span></label><input type="text" name="payeurHabituel" autocomplete="off"></div>
     <details>
@@ -591,8 +591,8 @@
         <div class="champ"><label>Ville et province (résidence)</label><input type="text" name="assure.villeProvince" autocomplete="off"></div>
         <div class="champ"><label>Nom de l'employeur</label><input type="text" name="assure.employeur" autocomplete="off"></div>
         <div class="champ"><label>Occupation</label><input type="text" name="assure.occupation" autocomplete="off"></div>
-        <div class="champ"><label>Téléphone (bureau)</label><input type="tel" name="assure.telBureau" autocomplete="off"></div>
-        <div class="champ"><label>Téléphone (résidence)</label><input type="tel" name="assure.telResidence" autocomplete="off"></div>
+        <div class="champ"><label>Téléphone (bureau)</label><input type="tel" name="assure.telBureau" autocomplete="off" data-tel></div>
+        <div class="champ"><label>Téléphone (résidence)</label><input type="tel" name="assure.telResidence" autocomplete="off" data-tel></div>
       </div>
     </details>
     <div class="champ"><label>Notes <span class="facultatif">(n'apparaissent pas sur le reçu)</span></label><textarea name="notes" rows="2"></textarea></div>
@@ -1159,6 +1159,20 @@ function joursDepuis(isoLocal) {
 function sansAccents(s) { return String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, ''); }
 function cle(s) { return sansAccents(s).toLowerCase(); }
 function nomComplet(c) { return c ? `${c.prenom || ''} ${c.nom || ''}`.trim() : ''; }
+/** « 5149243289 », « (514) 924 3289 » ou « 1 514 924-3289 » → « 514-924-3289 ». Autres formats laissés tels quels. */
+function formaterTelephone(s) {
+  const brut = String(s ?? '').trim();
+  let ch = brut.replace(/\D/g, '');
+  if (ch.length === 11 && ch[0] === '1') ch = ch.slice(1);
+  return ch.length === 10 ? `${ch.slice(0, 3)}-${ch.slice(3, 6)}-${ch.slice(6)}` : brut;
+}
+/** Pendant la saisie : ajoute les tirets au fur et à mesure (514-9…, 514-924-3…). */
+function formaterTelephonePartiel(s) {
+  const ch = String(s ?? '').replace(/\D/g, '').slice(0, 10);
+  if (ch.length <= 3) return ch;
+  if (ch.length <= 6) return `${ch.slice(0, 3)}-${ch.slice(3)}`;
+  return `${ch.slice(0, 3)}-${ch.slice(3, 6)}-${ch.slice(6)}`;
+}
 function joindreEt(liste) {
   return liste.length <= 1 ? liste.join('') : liste.slice(0, -1).join(', ') + ' et ' + liste[liste.length - 1];
 }
@@ -2283,6 +2297,9 @@ async function enregistrerClient(e) {
   const f = $('#form-client');
   const d = { assure: {} };
   for (const champ of CHAMPS_CLIENT) ecrirePropriete(d, champ, f.elements[champ].value.trim());
+  d.cellulaire = formaterTelephone(d.cellulaire);
+  d.assure.telBureau = formaterTelephone(d.assure.telBureau);
+  d.assure.telResidence = formaterTelephone(d.assure.telResidence);
   const erreurs = [];
   if (!d.prenom) erreurs.push('Le prénom est obligatoire.');
   if (!d.nom) erreurs.push('Le nom est obligatoire.');
@@ -2506,6 +2523,7 @@ async function changerParametre(el) {
     valeur = lireNombre(el.value);
     if (isNaN(valeur) || valeur < 0) { toast('Entrez un nombre valide (ex. 105 ou 9,975).', 'erreur'); rendreParametres(); return; }
   } else valeur = el.value.trim();
+  if (el.hasAttribute('data-tel')) { valeur = formaterTelephone(valeur); el.value = valeur; }
   ecrirePropriete(etat.parametres, chemin, valeur);
   await enregistrer();
   toast('✓ Paramètre enregistré.', 'ok', 1800);
@@ -2844,6 +2862,14 @@ function brancherEvenements() {
     }
   });
   $('#form-client').addEventListener('submit', enregistrerClient);
+  // Téléphones : tirets ajoutés pendant la frappe, format final en quittant le champ
+  document.addEventListener('input', (e) => {
+    const el = e.target;
+    if (!el.matches?.('[data-tel]') || !(e.inputType || '').startsWith('insert')) return;
+    if (el.selectionStart !== el.value.length) return;                 // on ne touche pas si on corrige au milieu
+    if (/^[\d\s().-]*$/.test(el.value) && el.value.replace(/\D/g, '').length <= 10) el.value = formaterTelephonePartiel(el.value);
+  });
+  document.addEventListener('blur', (e) => { if (e.target.matches?.('[data-tel]')) e.target.value = formaterTelephone(e.target.value); }, true);
   $('#b-client-annuler').addEventListener('click', () => { apresClient = null; $('#dlg-client').close(); });
 
   // --- Paramètres
@@ -2927,6 +2953,11 @@ async function demarrer() {
   catch (e) { console.error(e); toast('⚠ Impossible de lire les données enregistrées.', 'erreur', 9000); }
   const migre = charge && charge.version !== VERSION_DONNEES;
   etat = fusionner(structuredClone(DEFAUTS), migrer(charge) || {});
+  etat.parametres.praticien.telephone = formaterTelephone(etat.parametres.praticien.telephone);
+  for (const c of etat.clients) {
+    c.cellulaire = formaterTelephone(c.cellulaire);
+    if (c.assure) { c.assure.telBureau = formaterTelephone(c.assure.telBureau); c.assure.telResidence = formaterTelephone(c.assure.telResidence); }
+  }
   if (!charge || migre) await enregistrer();
   try { navigator.storage?.persist?.(); } catch { /* facultatif */ }
   if (EN_LIGNE && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch((e) => console.warn('Service worker :', e));
