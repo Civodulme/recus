@@ -202,6 +202,10 @@
   dialog { border: 0; border-radius: 12px; padding: 22px; width: min(620px, 94vw); box-shadow: 0 20px 60px rgba(0,0,0,.3); }
   dialog::backdrop { background: rgba(30,40,28,.45); }
   dialog menu { display: flex; justify-content: flex-end; gap: 10px; padding: 0; margin: 18px 0 0; }
+  #sig-cadre { position: relative; border: 1px solid #bcc7b5; border-radius: 10px; background: #fff;
+    background-image: linear-gradient(to bottom, transparent 74%, #9aa894 74%, #9aa894 calc(74% + 1px), transparent calc(74% + 1px)); }
+  #sig-cadre::before { content: "✕"; position: absolute; left: 14px; top: 62%; color: #9aa894; font-size: 18px; pointer-events: none; }
+  #sig-canevas { display: block; width: 100%; height: 260px; touch-action: none; cursor: crosshair; }
   #q-message { white-space: pre-line; line-height: 1.5; font-size: 15px; }
   #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 100; display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; }
   .toast { background: #263022; color: #fff; padding: 12px 18px; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.25); max-width: 640px; line-height: 1.45; font-size: 15px; }
@@ -477,12 +481,13 @@
         <div class="image-param">
           <div class="vignette" id="p-signature-vignette"></div>
           <div>
-            <button type="button" class="btn secondaire petit" id="b-signature-choisir">Choisir la photo de ma signature…</button>
+            <button type="button" class="btn principal petit" id="b-signature-dessiner">✍️ Signer à l'écran</button>
+            <button type="button" class="btn secondaire petit" id="b-signature-choisir">Choisir une photo…</button>
             <button type="button" class="btn lien petit danger" id="b-signature-retirer">Retirer</button>
             <input type="file" id="p-signature-fichier" accept="image/*" hidden>
           </div>
         </div>
-        <p class="aide">Signez en noir ou en bleu foncé sur une feuille blanche, prenez une photo bien éclairée et recadrée. Le fond blanc est retiré automatiquement.</p>
+        <p class="aide">« Signer à l'écran » : signez avec le crayon (Apple Pencil), le doigt ou la souris. Ou bien choisissez la photo d'une signature faite sur une feuille blanche : le fond blanc est retiré automatiquement.</p>
       </div>
 
       <div class="carte">
@@ -597,6 +602,18 @@
       <button type="submit" class="btn principal">Enregistrer le client</button>
     </menu>
   </form>
+</dialog>
+
+<!-- ======================= DIALOGUE : SIGNATURE ======================= -->
+<dialog id="dlg-signature" style="width:min(880px, 96vw)">
+  <h2>Votre signature</h2>
+  <p class="aide" style="margin-top:0">Signez sur la ligne avec le crayon, le doigt ou la souris. Elle apparaîtra sur tous vos reçus.</p>
+  <div id="sig-cadre"><canvas id="sig-canevas"></canvas></div>
+  <menu>
+    <button type="button" class="btn lien danger" id="sig-effacer" style="margin-right:auto">Recommencer</button>
+    <button type="button" class="btn secondaire" id="sig-annuler">Annuler</button>
+    <button type="button" class="btn principal" id="sig-enregistrer">Enregistrer la signature</button>
+  </menu>
 </dialog>
 
 <!-- ======================= DIALOGUE : QUESTION ======================= -->
@@ -2556,6 +2573,64 @@ async function preparerSignature(fichier) {
   return sortie.toDataURL('image/png');
 }
 
+/* ---------- Signer à l'écran (Apple Pencil, doigt ou souris) ---------- */
+const Signature = {
+  canevas: null, ctx: null, traits: 0, dernier: null,
+  ouvrir() {
+    const dlg = $('#dlg-signature');
+    dlg.showModal();
+    this.canevas = $('#sig-canevas');
+    const ratio = window.devicePixelRatio || 1, rect = this.canevas.getBoundingClientRect();
+    this.canevas.width = Math.round(rect.width * ratio);
+    this.canevas.height = Math.round(rect.height * ratio);
+    this.ctx = this.canevas.getContext('2d');
+    this.ctx.scale(ratio, ratio);
+    this.ctx.lineCap = 'round'; this.ctx.lineJoin = 'round';
+    this.ctx.strokeStyle = '#1b2550';
+    this.effacer();
+  },
+  effacer() { this.ctx.clearRect(0, 0, this.canevas.width, this.canevas.height); this.traits = 0; },
+  point(e) { const r = this.canevas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, p: e.pointerType === 'pen' ? Math.max(0.15, e.pressure || 0.5) : 0.55 }; },
+  debut(e) {
+    e.preventDefault();
+    this.canevas.setPointerCapture(e.pointerId);
+    this.dernier = this.point(e);
+    this.traits++;
+    this.ctx.beginPath(); this.ctx.arc(this.dernier.x, this.dernier.y, 1.1 + 2.4 * this.dernier.p * 0.5, 0, Math.PI * 2);
+    this.ctx.fillStyle = '#1b2550'; this.ctx.fill();
+  },
+  deplacer(e) {
+    if (!this.dernier) return;
+    e.preventDefault();
+    const evenements = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    for (const ev of (evenements.length ? evenements : [e])) {
+      const pt = this.point(ev);
+      this.ctx.lineWidth = 1.2 + 3.2 * (this.dernier.p + pt.p) / 2;
+      this.ctx.beginPath(); this.ctx.moveTo(this.dernier.x, this.dernier.y); this.ctx.lineTo(pt.x, pt.y); this.ctx.stroke();
+      this.dernier = pt;
+    }
+  },
+  fin() { this.dernier = null; },
+  /** Recadre la signature et la retourne en PNG transparent. */
+  exporter() {
+    const { width: w, height: h } = this.canevas;
+    const px = this.ctx.getImageData(0, 0, w, h).data;
+    let minX = w, minY = h, maxX = -1, maxY = -1;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      if (px[(y * w + x) * 4 + 3] > 20) { if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y; }
+    }
+    if (maxX < 0) return null;
+    const marge = 12;
+    minX = Math.max(0, minX - marge); minY = Math.max(0, minY - marge);
+    maxX = Math.min(w - 1, maxX + marge); maxY = Math.min(h - 1, maxY + marge);
+    const lw = maxX - minX + 1, lh = maxY - minY + 1, k = Math.min(1, 600 / lw);
+    const sortie = document.createElement('canvas');
+    sortie.width = Math.round(lw * k); sortie.height = Math.round(lh * k);
+    sortie.getContext('2d').drawImage(this.canevas, minX, minY, lw, lh, 0, 0, sortie.width, sortie.height);
+    return sortie.toDataURL('image/png');
+  }
+};
+
 /* =========================================================================
    14. SAUVEGARDE, RESTAURATION, EFFACEMENT
    ========================================================================= */
@@ -2784,6 +2859,22 @@ function brancherEvenements() {
   });
   $('#b-logo-defaut').addEventListener('click', async () => { etat.parametres.logo = LOGO_CPMDQ; await enregistrer(); rendreParametres(); majBarre(); toast('Logo CPMDQ remis.'); });
   $('#b-signature-choisir').addEventListener('click', () => $('#p-signature-fichier').click());
+  $('#b-signature-dessiner').addEventListener('click', () => Signature.ouvrir());
+  const canevasSig = $('#sig-canevas');
+  canevasSig.addEventListener('pointerdown', (e) => Signature.debut(e));
+  canevasSig.addEventListener('pointermove', (e) => Signature.deplacer(e));
+  for (const t of ['pointerup', 'pointercancel', 'pointerleave']) canevasSig.addEventListener(t, () => Signature.fin());
+  $('#sig-effacer').addEventListener('click', () => Signature.effacer());
+  $('#sig-annuler').addEventListener('click', () => $('#dlg-signature').close());
+  $('#sig-enregistrer').addEventListener('click', async () => {
+    const image = Signature.exporter();
+    if (!image) { toast("Signez d'abord dans le cadre blanc.", 'avert'); return; }
+    etat.parametres.signature = image;
+    await enregistrer();
+    $('#dlg-signature').close();
+    rendreParametres(); majBandeaux();
+    toast('✓ Signature enregistrée. Elle apparaîtra sur tous vos reçus.');
+  });
   $('#p-signature-fichier').addEventListener('change', async (e) => {
     const f = e.target.files[0]; e.target.value = '';
     if (!f) return;
