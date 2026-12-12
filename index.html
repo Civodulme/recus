@@ -23,9 +23,8 @@
   • La bibliothèque jsPDF (licence MIT) est incluse plus bas pour créer
     les PDF sans connexion Internet.
 
-  Vocabulaire :
-    • Séance = une visite payée (une transaction).
-    • Reçu   = un document qui regroupe une ou plusieurs séances d'un patient.
+  Modèle de reçu : Association des Massothérapeutes Professionnels du Québec
+  (A.M.P.Q.), avec les numéros de TPS et de TVQ. Un reçu = une séance.
 
   Organisation du code (pour l'adapter plus tard au cellulaire) :
     1. Constantes et valeurs par défaut      9.  Navigation, messages
@@ -212,56 +211,41 @@
   .toast.erreur { background: var(--danger); }
   .toast.avert { background: #7a4a00; }
 
-  /* ---------- Le reçu (aperçu) — même mise en page que le PDF ---------- */
-  .feuille { width: 8.5in; min-height: 11in; padding: 0.6in 0.75in 0.5in; position: relative; background: #fff; color: #222;
-             font-family: "Segoe UI", Arial, sans-serif; font-size: 10.5pt; transform-origin: top left;
-             box-shadow: 0 4px 18px rgba(0,0,0,.12); overflow: hidden; display: flex; flex-direction: column; }
-  .feuille .entete { display: flex; align-items: center; gap: 16px; }
-  .feuille .logo { width: 0.95in; height: auto; }
-  .feuille .asso .syndicat { font-size: 12.5pt; font-weight: 700; color: var(--sauge-fonce); text-transform: uppercase; }
-  .feuille .asso .loi { font-size: 10.5pt; }
-  .feuille .asso .confed { font-size: 9.5pt; color: var(--gris); }
-  .feuille .bande { height: 4px; background: var(--sauge); margin: 12px 0 14px; border-radius: 2px; }
-  .feuille .titre-recu { display: flex; justify-content: space-between; align-items: flex-start; }
-  .feuille .titre-recu h1 { margin: 0; font-size: 22pt; letter-spacing: 3px; color: var(--sauge-fonce); line-height: 1.05; }
-  .feuille .sous-titre { font-size: 9.5pt; font-weight: 700; letter-spacing: 1px; color: var(--sauge-fonce); }
-  .feuille .duplicata { color: var(--avert); font-weight: 700; font-size: 10pt; margin-top: 2px; }
-  .feuille .numero { text-align: right; line-height: 1.5; }
-  .feuille .numero b { font-size: 13pt; }
-  .feuille .provisoire { display: block; color: #999; font-size: 8.5pt; font-style: italic; }
-  .feuille .blocs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0 10px; }
-  .feuille .bloc { background: var(--sauge-pale); border-left: 4px solid var(--sauge); padding: 9px 12px; line-height: 1.4; }
-  .feuille .etiq { font-size: 8pt; text-transform: uppercase; letter-spacing: 1px; color: var(--sauge-fonce); font-weight: 700; margin-bottom: 3px; }
-  .feuille .bloc .fort { font-weight: 700; font-size: 11.5pt; }
-  .feuille .lib { color: var(--gris); }
-  .feuille .bloc-large { grid-column: 1 / -1; }
-  .feuille .clinique { border: 1px solid #d9e0d4; padding: 9px 12px; line-height: 1.55; font-size: 10pt; margin-bottom: 12px; }
-  .feuille .clinique .rang { display: flex; flex-wrap: wrap; column-gap: 12px; }
-  .feuille .clinique .rang > b { min-width: 0.95in; }
-  .feuille .boite { display: inline-block; width: 9pt; height: 9pt; border: 1px solid #333; margin-right: 4px; vertical-align: -1px; position: relative; }
-  .feuille .boite.coche::after { content: "✓"; position: absolute; left: 0.5pt; top: -4pt; font-size: 10pt; font-weight: 700; color: #222; }
-  .feuille table { width: 100%; border-collapse: collapse; }
-  .feuille th { text-align: left; font-size: 8.5pt; text-transform: uppercase; letter-spacing: 1px; color: #fff; background: var(--sauge-fonce); padding: 6px 9px; }
-  .feuille th.droite, .feuille td.droite { text-align: right; }
-  .feuille td { padding: 4px 9px; border-bottom: 1px solid #e3e8df; }
-  .feuille tbody tr:nth-child(even) td { background: #f6f8f4; }
-  .feuille .bas-tableau { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
-  .feuille .totaux { width: 3.6in; }
-  .feuille .totaux div { display: flex; justify-content: space-between; padding: 2px 9px; }
-  .feuille .totaux .petit { font-size: 8.5pt; color: var(--gris); padding-top: 0; }
-  .feuille .totaux .total { border-top: 2px solid var(--sauge-fonce); margin-top: 3px; padding-top: 6px; font-weight: 700; font-size: 12pt; }
-  .feuille .tampon { border: 3px solid #2e7d32; color: #2e7d32; font-weight: 800; font-size: 21pt; letter-spacing: 6px; padding: 3px 16px; border-radius: 6px; transform: rotate(-6deg); margin-left: 0.6in; }
-  .feuille .confidentialite { font-size: 8.5pt; color: var(--gris); font-style: italic; margin-top: 12px; }
-  .feuille .signature-zone { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 6px; }
-  .feuille .signature { width: 3.2in; }
-  .feuille .signature .zone { height: 0.7in; display: flex; align-items: flex-end; padding-bottom: 3px; }
-  .feuille .signature .zone img { max-height: 100%; max-width: 100%; }
-  .feuille .signature .ligne { border-top: 1px solid #222; padding-top: 3px; font-size: 9.5pt; }
-  .feuille .date-sig { font-size: 10pt; text-align: right; }
-  .feuille .pied { margin-top: auto; padding-top: 18px; }
-  .feuille .pied div { border-top: 1px solid #d9e0d4; padding-top: 6px; text-align: center; font-size: 8.5pt; color: var(--gris); line-height: 1.45; }
-  .feuille .vide { color: #aaa; font-style: italic; }
-  .feuille .filigrane { position: absolute; top: 46%; left: 50%; transform: translate(-50%, -50%) rotate(-30deg); font-size: 96pt; font-weight: 800; color: rgba(179,38,30,.16); letter-spacing: 8px; pointer-events: none; }
+  /* ---------- Le reçu (aperçu) — modèle AMPQ, même mise en page que le PDF ---------- */
+  .feuille { width: 8.5in; height: 11in; padding: 0.6in 0.7in; position: relative; background: #fff; color: #1d1d1d;
+             font-family: "Segoe UI", Arial, sans-serif; font-size: 11pt; transform-origin: top left;
+             box-shadow: 0 4px 18px rgba(0,0,0,.12); overflow: hidden; }
+  .feuille .entete { display: grid; grid-template-columns: auto 1fr auto; gap: 18px; align-items: start; }
+  .feuille .sigle { font-size: 30pt; font-weight: 800; letter-spacing: 1px; border-bottom: 3px solid #1d1d1d; line-height: 1.05; padding-bottom: 2px; white-space: nowrap; }
+  .feuille .asso .nom { font-size: 14.5pt; font-weight: 700; line-height: 1.2; }
+  .feuille .asso .coord { font-size: 9.5pt; line-height: 1.45; margin-top: 3px; }
+  .feuille .num { text-align: right; }
+  .feuille .num .titre { font-size: 11pt; font-weight: 700; letter-spacing: 3px; }
+  .feuille .num .n { color: #c62828; font-size: 20pt; white-space: nowrap; }
+  .feuille .num .d { font-size: 9pt; color: #555; }
+  .feuille .provisoire { display: block; color: #999; font-size: 8pt; font-style: italic; }
+  .feuille .duplicata { color: #9a5b00; font-weight: 700; font-size: 10pt; margin-top: 4px; }
+  .feuille .trait { border-top: 1.5px solid #1d1d1d; margin: 14px 0 4px; }
+  .feuille .rang { display: flex; gap: 16px; align-items: flex-end; margin-top: 13px; }
+  .feuille .ch { display: flex; align-items: flex-end; gap: 6px; flex: 1; min-width: 0; }
+  .feuille .ch .lib { white-space: nowrap; color: #333; }
+  .feuille .ch .val { flex: 1; border-bottom: 1px solid #777; padding: 0 4px 2px; min-height: 21px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .feuille .ch.f0 { flex: 0 0 auto; }
+  .feuille .ch.w2 { flex: 2; }
+  .feuille .vide { color: #b26a00; font-style: italic; font-weight: 400; }
+  .feuille .taxes { margin: 6px 0 0 76px; font-size: 9.5pt; color: #444; line-height: 1.5; }
+  .feuille .boite { display: inline-block; width: 11px; height: 11px; border: 1px solid #222; margin: 0 5px -1px 12px; position: relative; }
+  .feuille .boite.coche::after { content: "✓"; position: absolute; left: 0; top: -5px; font-size: 12px; font-weight: 700; }
+  .feuille .tampon { display: inline-block; border: 2.5px solid #2e7d32; color: #2e7d32; font-weight: 800; letter-spacing: 4px; padding: 1px 10px; transform: rotate(-5deg); margin-left: 12px; font-size: 13pt; }
+  .feuille .section { font-size: 9pt; font-weight: 700; letter-spacing: 1.5px; color: #555; margin-top: 24px; }
+  .feuille .sig { display: flex; justify-content: flex-end; margin-top: 26px; }
+  .feuille .sig .zone { height: 0.65in; display: flex; align-items: flex-end; justify-content: center; }
+  .feuille .sig .zone img { max-height: 100%; max-width: 100%; }
+  .feuille .sig .ligne { width: 3.4in; border-top: 1px solid #1d1d1d; padding-top: 3px; font-size: 10pt; text-align: center; }
+  .feuille .pied { display: flex; justify-content: space-between; margin-top: 24px; font-size: 9.5pt; }
+  .feuille .pied .client { color: #c62828; font-weight: 700; letter-spacing: 1px; }
+  .feuille .filigrane { position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%) rotate(-30deg); font-size: 96pt; font-weight: 800; color: rgba(179,38,30,.16); letter-spacing: 8px; pointer-events: none; }
+  .marque-badge { width: 42px; height: 42px; border-radius: 9px; background: #fff; color: var(--sauge-tres-fonce); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px; }
 
   /* ---------- Écran tactile (iPad) ---------- */
   @media (any-pointer: coarse) {
@@ -291,14 +275,14 @@
 
 <header class="barre">
   <div class="marque">
-    <img id="logo-barre" alt="">
+    <div class="marque-badge">R</div>
     <div>
       <div class="marque-titre">Reçus de massothérapie</div>
       <div class="marque-sous" id="marque-nom"></div>
     </div>
   </div>
   <nav>
-    <button class="onglet actif" data-vue="recu">Nouveau reçu / séance</button>
+    <button class="onglet actif" data-vue="recu">Nouveau reçu</button>
     <button class="onglet" data-vue="historique">Historique</button>
     <button class="onglet" data-vue="clients">Clients</button>
     <button class="onglet" data-vue="parametres">Paramètres</button>
@@ -308,19 +292,19 @@
 <div id="bandeaux"></div>
 
 <main>
-  <!-- ======================= NOUVEAU REÇU / SÉANCE ======================= -->
+  <!-- ======================= NOUVEAU REÇU ======================= -->
   <section id="vue-recu" class="vue">
     <div class="deux-colonnes">
       <div class="colonne-gauche">
 
         <div class="carte" id="panneau-saisie">
-          <h2>Nouveau reçu / séance</h2>
+          <h2>Nouveau reçu</h2>
 
           <div class="champ">
-            <label for="f-client-recherche">Patient <span class="facultatif">(la personne qui a reçu le traitement)</span></label>
+            <label for="f-client-recherche">Client</label>
             <div id="f-client-choix">
               <div class="recherche-client">
-                <input id="f-client-recherche" type="search" placeholder="Tapez un nom, un courriel ou un cellulaire…" autocomplete="off">
+                <input id="f-client-recherche" type="search" placeholder="Tapez un nom, un courriel ou un téléphone…" autocomplete="off">
                 <div id="f-client-resultats" class="liste-deroulante" hidden></div>
               </div>
               <button type="button" class="btn secondaire" id="b-nouveau-client-form">+ Nouveau client</button>
@@ -329,33 +313,49 @@
           </div>
 
           <div id="f-suite" hidden>
-            <div class="section-titre">Séances</div>
-            <p class="aide" id="f-seances-aide" style="margin-top:0"></p>
-            <div class="seances-entete"><span></span><span>Date</span><span>Durée</span><span>Montant</span><span>Paiement</span><span></span></div>
-            <div id="f-seances"></div>
-            <button type="button" class="btn lien" id="b-ajouter-seance">+ Ajouter une séance</button>
-            <div class="seances-total"><span id="f-total-libelle"></span><span id="f-total"></span></div>
-            <div class="aide" id="f-total-detail"></div>
-
-            <div class="section-titre">Renseignements pour l'assureur</div>
-            <div class="champ">
-              <label for="f-probleme">Problème de santé</label>
-              <input id="f-probleme" type="text" placeholder="ex. stress, tension cervicale…">
+            <div class="grille-2">
+              <div class="champ">
+                <label for="f-date">Date</label>
+                <input id="f-date" type="date">
+              </div>
+              <div class="champ">
+                <label for="f-duree">Durée (minutes)</label>
+                <input id="f-duree" type="number" min="5" step="5" list="liste-durees">
+                <datalist id="liste-durees"><option value="60"><option value="90"><option value="120"></datalist>
+              </div>
             </div>
-            <details class="clinique" id="f-clinique-details">
-              <summary>CNESST, grossesse, examens, traitements, techniques
-                <span class="resume-clinique" id="f-clinique-resume"></span></summary>
-              <div id="f-clinique"></div>
-            </details>
+
+            <div class="champ">
+              <label for="f-montant" id="f-montant-etiquette">Montant</label>
+              <div class="montant-ligne">
+                <input id="f-montant" type="text" inputmode="decimal" autocomplete="off" style="max-width:180px;font-size:18px;font-weight:600">
+                <span>$</span>
+                <button type="button" class="btn lien" id="b-recalculer" hidden>↺ Recalculer selon le tarif</button>
+              </div>
+              <div class="aide" id="f-montant-detail"></div>
+            </div>
+
+            <div class="champ">
+              <span class="etiquette">Mode de paiement</span>
+              <div class="pastilles" id="f-modes"></div>
+            </div>
+
+            <div class="champ">
+              <span class="etiquette">Intervention</span>
+              <div class="pastilles" id="f-intervention">
+                <label><input type="radio" name="intervention" value="massage" checked><span>Massage thérapeutique</span></label>
+                <label><input type="radio" name="intervention" value="autre"><span>Autre</span></label>
+              </div>
+              <input id="f-autre" type="text" placeholder="Précisez l'intervention" style="margin-top:8px" hidden>
+            </div>
+
             <div class="champ">
               <label for="f-paye-par">Payé par <span class="facultatif">(facultatif, ex. un parent qui paie pour son enfant)</span></label>
-              <input id="f-paye-par" type="text" placeholder="Laisser vide si le patient paie lui-même">
+              <input id="f-paye-par" type="text" placeholder="Laisser vide si le client paie lui-même">
             </div>
 
             <div id="f-erreur" class="erreur" hidden></div>
             <button type="button" class="btn principal large" id="b-creer">Créer le reçu</button>
-            <button type="button" class="btn secondaire large" id="b-sans-recu">Enregistrer la séance seulement (reçu plus tard)</button>
-            <p class="aide">« Séance seulement » : pour un patient qui veut un reçu regroupé plus tard (ex. aux 3 mois). Les séances en attente réapparaîtront ici dès que vous choisirez ce patient.</p>
           </div>
         </div>
 
@@ -375,7 +375,7 @@
           <label class="case" id="emis-duplicata-zone" hidden><input type="checkbox" id="chk-duplicata"> Réémettre comme <b>DUPLICATA</b> (même numéro)</label>
           <div id="emis-journal" class="aide"></div>
           <hr>
-          <button type="button" class="btn principal large" id="b-nouveau-recu">+ Nouveau reçu / séance</button>
+          <button type="button" class="btn principal large" id="b-nouveau-recu">+ Nouveau reçu</button>
           <div class="rangee-boutons fin"><button type="button" class="btn lien danger" id="b-annuler-recu" hidden>Annuler ce reçu</button></div>
         </div>
       </div>
@@ -391,27 +391,20 @@
   <section id="vue-historique" class="vue" hidden>
     <div class="carte">
       <div class="entete-section">
-        <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
-          <h2>Historique</h2>
-          <div class="sous-onglets">
-            <button type="button" class="actif" data-liste="recus">Reçus</button>
-            <button type="button" data-liste="seances">Toutes les séances (transactions)</button>
-          </div>
-        </div>
+        <h2>Historique des reçus</h2>
         <button type="button" class="btn secondaire" id="b-export-csv">⬇ Exporter la liste en CSV (Excel)</button>
       </div>
       <div class="filtres">
-        <input type="search" id="h-recherche" placeholder="Rechercher un patient ou un numéro de reçu…">
+        <input type="search" id="h-recherche" placeholder="Rechercher un client ou un numéro de reçu…">
         <label>Année <select id="h-annee"></select></label>
         <label>Du <input type="date" id="h-du"></label>
         <label>Au <input type="date" id="h-au"></label>
-        <label id="h-statut-zone" hidden>Afficher <select id="h-statut"><option value="">Toutes</option><option value="attente">En attente de reçu</option><option value="facturee">Sur un reçu</option></select></label>
         <button type="button" class="btn lien" id="h-effacer">Effacer les filtres</button>
       </div>
       <div id="h-resume" class="resume"></div>
       <div class="tableau-conteneur">
         <table class="tableau">
-          <thead id="h-tete"></thead>
+          <thead><tr><th>N°</th><th>Date</th><th>Client</th><th class="droite">Montant</th><th>Paiement</th><th>Statut</th><th></th></tr></thead>
           <tbody id="h-corps"></tbody>
         </table>
       </div>
@@ -425,11 +418,11 @@
         <h2>Carnet de clients</h2>
         <button type="button" class="btn principal" id="b-ajouter-client">+ Nouveau client</button>
       </div>
-      <div class="filtres"><input type="search" id="c-recherche" placeholder="Rechercher un client (nom, courriel, cellulaire)…"></div>
+      <div class="filtres"><input type="search" id="c-recherche" placeholder="Rechercher un client (nom, ville, courriel, téléphone)…"></div>
       <div id="c-resume" class="resume"></div>
       <div class="tableau-conteneur">
         <table class="tableau">
-          <thead><tr><th>Nom</th><th>Date de naissance</th><th>Courriel</th><th>Cellulaire</th><th class="droite">Séances</th><th>Dernière séance</th><th>En attente</th><th></th></tr></thead>
+          <thead><tr><th>Nom</th><th>Ville</th><th>Tél.</th><th>Courriel</th><th class="droite">Reçus</th><th>Dernier reçu</th><th></th></tr></thead>
           <tbody id="c-corps"></tbody>
         </table>
       </div>
@@ -438,46 +431,42 @@
 
   <!-- ======================= PARAMÈTRES ======================= -->
   <section id="vue-parametres" class="vue" hidden>
-    <h2>Paramètres <span class="facultatif" style="font-size:14px">— chaque changement est enregistré automatiquement · version du 5 décembre 2026, 9 h 14</span></h2>
+    <h2>Paramètres <span class="facultatif" style="font-size:14px">— chaque changement est enregistré automatiquement · version du 12 décembre 2026, 6 h 56</span></h2>
     <div class="parametres-grille">
 
       <div class="carte">
-        <h3>Vos coordonnées</h3>
-        <div class="champ"><label>Nom (tel qu'il apparaît sur le reçu)</label><input type="text" data-param="praticien.nom"></div>
-        <div class="champ"><label>Titre</label><input type="text" data-param="praticien.titre"></div>
-        <div class="champ"><label>Adresse (ligne 1)</label><input type="text" data-param="praticien.adresse1"></div>
-        <div class="champ"><label>Adresse (ligne 2 : ville, province, code postal)</label><input type="text" data-param="praticien.adresse2"></div>
+        <h3>Massothérapeute et clinique</h3>
         <div class="grille-2">
-          <div class="champ"><label>Téléphone</label><input type="tel" data-param="praticien.telephone" data-tel placeholder="514-555-1234"></div>
-          <div class="champ"><label>Courriel</label><input type="email" data-param="praticien.courriel"></div>
+          <div class="champ"><label>Nom du massothérapeute</label><input type="text" data-param="praticien.nom"></div>
+          <div class="champ"><label># (numéro de membre AMPQ)</label><input type="text" data-param="praticien.membre" placeholder="à inscrire"></div>
         </div>
+        <div class="champ"><label>Nom de la clinique</label><input type="text" data-param="praticien.clinique"></div>
+        <div class="grille-2">
+          <div class="champ"><label>Adresse de la clinique</label><input type="text" data-param="praticien.adresse"></div>
+          <div class="champ"><label>Tél.</label><input type="tel" data-param="praticien.telephone" data-tel placeholder="514-555-1234"></div>
+        </div>
+        <div class="grille-3">
+          <div class="champ"><label>Ville</label><input type="text" data-param="praticien.ville"></div>
+          <div class="champ"><label>Province</label><input type="text" data-param="praticien.province"></div>
+          <div class="champ"><label>Code postal</label><input type="text" data-param="praticien.codePostal" data-cp></div>
+        </div>
+        <div class="champ"><label>Votre courriel <span class="facultatif">(pour vos dossiers, n'apparaît pas sur le reçu)</span></label><input type="email" data-param="praticien.courriel"></div>
       </div>
 
       <div class="carte">
-        <h3>Association professionnelle</h3>
-        <div class="champ"><label>Syndicat</label><input type="text" data-param="association.syndicat"></div>
+        <h3>Association (en-tête du reçu)</h3>
         <div class="grille-2">
-          <div class="champ"><label>Loi</label><input type="text" data-param="association.loi"></div>
-          <div class="champ"><label>Numéro de licence</label><input type="text" data-param="association.licence"></div>
+          <div class="champ"><label>Sigle</label><input type="text" data-param="association.sigle"></div>
+          <div class="champ"><label>Courriel (« Pour nous contacter »)</label><input type="text" data-param="association.courriel"></div>
         </div>
-        <div class="champ"><label>Organisme (sous le syndicat)</label><input type="text" data-param="association.confederation"></div>
-        <div class="champ"><label>Mention de confidentialité</label><textarea data-param="association.confidentialite" rows="3"></textarea></div>
-        <div class="champ"><label>Coordonnées de l'association (bas du reçu)</label><input type="text" data-param="association.coordonnees"></div>
+        <div class="champ"><label>Nom de l'association</label><input type="text" data-param="association.nom"></div>
+        <div class="champ"><label>Adresse</label><input type="text" data-param="association.adresse"></div>
+        <div class="champ"><label>Téléphones</label><input type="text" data-param="association.telephones"></div>
         <p class="aide">Ces renseignements sont copiés dans chaque reçu au moment où il est créé.</p>
       </div>
 
       <div class="carte">
-        <h3>Logo et signature</h3>
-        <span class="etiquette">Logo (en haut du reçu)</span>
-        <div class="image-param">
-          <div class="vignette" id="p-logo-vignette"></div>
-          <div>
-            <button type="button" class="btn secondaire petit" id="b-logo-choisir">Choisir une image…</button>
-            <button type="button" class="btn lien petit" id="b-logo-defaut">Remettre le logo CPMDQ</button>
-            <input type="file" id="p-logo-fichier" accept="image/*" hidden>
-          </div>
-        </div>
-        <span class="etiquette">Signature</span>
+        <h3>Signature</h3>
         <div class="image-param">
           <div class="vignette" id="p-signature-vignette"></div>
           <div>
@@ -491,12 +480,12 @@
       </div>
 
       <div class="carte">
-        <h3>Tarif et séances</h3>
+        <h3>Tarif</h3>
         <div class="grille-2">
           <div class="champ"><label>Tarif de base ($ de l'heure)</label><input type="text" inputmode="decimal" data-param="tarifHoraire" data-type="nombre"></div>
           <div class="champ"><label>Durée par défaut (minutes)</label><input type="text" inputmode="numeric" data-param="dureeDefaut" data-type="nombre"></div>
         </div>
-        <p class="aide">Le montant d'une séance se calcule selon la durée (ex. 90 min = 1,5 × le tarif). Changer le tarif ne modifie jamais les reçus déjà émis.</p>
+        <p class="aide">Le montant se calcule selon la durée (ex. 90 min = 1,5 × le tarif) et reste modifiable sur chaque reçu. Changer le tarif ne modifie jamais les reçus déjà émis.</p>
         <div class="champ"><label>Modes de paiement (un par ligne)</label><textarea data-param="modesPaiement" data-type="liste"></textarea></div>
       </div>
 
@@ -518,16 +507,6 @@
       </div>
 
       <div class="carte">
-        <h3>Choix offerts sur le reçu</h3>
-        <div class="grille-3">
-          <div class="champ"><label>Examens</label><textarea data-param="choix.examens" data-type="liste" rows="4"></textarea></div>
-          <div class="champ"><label>Traitements</label><textarea data-param="choix.traitements" data-type="liste" rows="4"></textarea></div>
-          <div class="champ"><label>Techniques</label><textarea data-param="choix.techniques" data-type="liste" rows="7"></textarea></div>
-        </div>
-        <p class="aide">Un choix par ligne. Pour chaque patient, l'application retient les cases cochées sur son dernier reçu.</p>
-      </div>
-
-      <div class="carte">
         <h3>Numérotation des reçus</h3>
         <p class="aide" style="margin-top:0">Format : année-numéro (ex. 2027-0001). La numérotation repart à 0001 chaque 1<sup>er</sup> janvier.</p>
         <div class="grille-2">
@@ -539,11 +518,10 @@
       </div>
 
       <div class="carte">
-        <h3>Courriel envoyé au patient</h3>
+        <h3>Courriel envoyé au client</h3>
         <div class="champ"><label>Objet</label><input type="text" data-param="courriel.objet"></div>
         <div class="champ"><label>Message</label><textarea data-param="courriel.message" rows="5"></textarea></div>
-        <p class="aide balises">Mots remplacés automatiquement : <code>[prénom]</code> <code>[nom]</code> <code>[date]</code> (date de la séance, ou la période s'il y en a plusieurs) <code>[numéro]</code> <code>[montant]</code></p>
-        <div class="champ"><label>Texte au bas du reçu</label><input type="text" data-param="piedDePage"></div>
+        <p class="aide balises">Mots remplacés automatiquement : <code>[prénom]</code> <code>[nom]</code> <code>[date]</code> <code>[numéro]</code> <code>[montant]</code></p>
       </div>
 
       <div class="carte">
@@ -559,7 +537,7 @@
         <h3>Repartir à zéro</h3>
         <p class="aide" style="margin-top:0">Utile pour effacer vos essais avant de commencer pour de vrai.</p>
         <div class="rangee-boutons">
-          <button type="button" class="btn secondaire danger" id="b-effacer-donnees">Effacer reçus, séances et clients<br><small>(garder les paramètres)</small></button>
+          <button type="button" class="btn secondaire danger" id="b-effacer-donnees">Effacer reçus et clients<br><small>(garder les paramètres)</small></button>
           <button type="button" class="btn secondaire danger" id="b-tout-effacer">Tout effacer<br><small>(y compris les paramètres)</small></button>
         </div>
       </div>
@@ -576,25 +554,16 @@
       <div class="champ"><label>Nom *</label><input type="text" name="nom" autocomplete="off"></div>
     </div>
     <div class="grille-2">
-      <div class="champ"><label>Date de naissance</label><input type="date" name="dateNaissance" min="1900-01-01"></div>
-      <div class="champ"><label>N° de police <span class="facultatif">(contrat, groupe, identification)</span></label><input type="text" name="noPolice" autocomplete="off"></div>
+      <div class="champ"><label>Adresse</label><input type="text" name="adresse" autocomplete="off" placeholder="numéro, rue, app."></div>
+      <div class="champ"><label>Tél.</label><input type="tel" name="cellulaire" autocomplete="off" data-tel placeholder="514-555-1234"></div>
     </div>
-    <div class="grille-2">
-      <div class="champ"><label>Courriel</label><input type="email" name="courriel" autocomplete="off"></div>
-      <div class="champ"><label>Cellulaire</label><input type="tel" name="cellulaire" autocomplete="off" data-tel placeholder="514-555-1234"></div>
+    <div class="grille-3">
+      <div class="champ"><label>Ville</label><input type="text" name="ville" autocomplete="off"></div>
+      <div class="champ"><label>Province</label><input type="text" name="province" autocomplete="off"></div>
+      <div class="champ"><label>Code postal</label><input type="text" name="codePostal" autocomplete="off" data-cp></div>
     </div>
+    <div class="champ"><label>Courriel</label><input type="email" name="courriel" autocomplete="off"></div>
     <div class="champ"><label>Payé par <span class="facultatif">(si une autre personne paie habituellement, ex. un parent)</span></label><input type="text" name="payeurHabituel" autocomplete="off"></div>
-    <details>
-      <summary style="cursor:pointer;font-weight:600;color:var(--sauge-fonce);margin-bottom:10px">Information sur l'assuré (seulement si ce n'est pas le patient)</summary>
-      <div class="champ"><label>Nom et prénom de l'assuré</label><input type="text" name="assure.nom" autocomplete="off"></div>
-      <div class="grille-2">
-        <div class="champ"><label>Ville et province (résidence)</label><input type="text" name="assure.villeProvince" autocomplete="off"></div>
-        <div class="champ"><label>Nom de l'employeur</label><input type="text" name="assure.employeur" autocomplete="off"></div>
-        <div class="champ"><label>Occupation</label><input type="text" name="assure.occupation" autocomplete="off"></div>
-        <div class="champ"><label>Téléphone (bureau)</label><input type="tel" name="assure.telBureau" autocomplete="off" data-tel></div>
-        <div class="champ"><label>Téléphone (résidence)</label><input type="tel" name="assure.telResidence" autocomplete="off" data-tel></div>
-      </div>
-    </details>
     <div class="champ"><label>Notes <span class="facultatif">(n'apparaissent pas sur le reçu)</span></label><textarea name="notes" rows="2"></textarea></div>
     <div id="c-erreur" class="erreur" hidden></div>
     <menu>
@@ -1038,10 +1007,9 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 /* =========================================================================
    1. CONSTANTES ET VALEURS PAR DÉFAUT
    ========================================================================= */
-const LOGO_CPMDQ = 'data:image/jpeg;base64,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';
 const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 const JOURS_RAPPEL_SAUVEGARDE = 7;
-const VERSION_DONNEES = 2;
+const VERSION_DONNEES = 4;
 /** Version en ligne (iPad) : la page est servie par une adresse Web plutôt qu'ouverte comme fichier. */
 const EN_LIGNE = /^https?:$/.test(location.protocol);
 /** iPad, iPhone ou tablette : on envoie le reçu avec le bouton « Partager » (PDF déjà joint). */
@@ -1053,49 +1021,34 @@ const DEFAUTS = {
   parametres: {
     praticien: {
       nom: '',
-      titre: 'Massothérapeute',
-      adresse1: '',
-      adresse2: '',
+      membre: '',
+      clinique: '',
+      adresse: '',
+      ville: 'Montréal',
+      province: 'Québec',
+      codePostal: '',
       telephone: '',
       courriel: ''
     },
     association: {
-      syndicat: 'Syndicat professionnel des massothérapeutes du Québec',
-      loi: 'L.R.Q., c. S-40',
-      confederation: 'Confédération des praticiens en médecine douce du Québec (CPMDQ)',
-      licence: '94-1019',
-      confidentialite: 'Ce traitement est dispensé par le thérapeute licencié(e) ci-dessous. Les massothérapeutes membres du SPMQ sont certifiés et assermentés à la confidentialité du traitement.',
-      coordonnees: 'Télécopieur : (514) 221-3740 · Courriel : info@cpmdq.com · Site Web : www.cpmdq.com'
+      sigle: 'A.M.P.Q.',
+      nom: "L'Association des Massothérapeutes Professionnels du Québec",
+      adresse: '7205, boul. Gouin Est, Montréal (Québec) H1E 1A2',
+      telephones: 'Tél. : (514) 727-5444 · 1-888-434-6914 · Télécopieur : (514) 727-6555',
+      courriel: 'admin@ampq-pmaq.ca'
     },
     tarifHoraire: 105,
     dureeDefaut: 60,
     modesPaiement: ['Comptant', 'Interac', 'Carte de crédit'],
-    choix: {
-      examens: ['Primaire', 'Bilan santé', 'Complet'],
-      traitements: ['Psychique', 'Physique'],
-      techniques: ['Sportif', 'Suédois', 'Drainage lymphatique', 'Thérapeutique', 'Shiatsu', 'Chinois', 'Tragger']
-    },
-    profilDefaut: {
-      problemeSante: '',
-      cnesst: false, cnesstPrecision: '',
-      grossesse: false, grossessePrecision: '',
-      examens: ['Primaire', 'Bilan santé', 'Complet'],
-      traitements: ['Psychique', 'Physique'],
-      techniques: ['Thérapeutique'],
-      autreTechnique: ''
-    },
     taxes: { actives: true, incluses: true, tauxTps: 5, tauxTvq: 9.975, noTps: '', noTvq: '' },
     courriel: {
       objet: 'Votre reçu de massothérapie n° [numéro]',
       message: 'Bonjour [prénom], voici votre reçu de massothérapie du [date]. Merci et au plaisir!'
     },
-    piedDePage: "Reçu à conserver pour votre réclamation d'assurance. Merci de votre confiance!",
     numerotation: { compteurs: {} },   // ex. { "2027": 12 } = dernier numéro utilisé en 2027
-    logo: LOGO_CPMDQ,
     signature: ''
   },
-  clients: [],
-  seances: [],     // { id, clientId, clientNom, date, duree, montant, modePaiement, recuId, creeLe }
+  clients: [],     // { id, prenom, nom, adresse, ville, province, codePostal, cellulaire, courriel, payeurHabituel, notes }
   recus: [],
   preferences: { dernierModePaiement: '' },
   derniereSauvegarde: null
@@ -1159,7 +1112,7 @@ function joursDepuis(isoLocal) {
 function sansAccents(s) { return String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, ''); }
 function cle(s) { return sansAccents(s).toLowerCase(); }
 function nomComplet(c) { return c ? `${c.prenom || ''} ${c.nom || ''}`.trim() : ''; }
-/** « 5149243289 », « (514) 924 3289 » ou « 1 514 924-3289 » → « 514-924-3289 ». Autres formats laissés tels quels. */
+/** « 5145551234 », « (514) 555 1234 » ou « 1 514 555-1234 » → « 514-555-1234 ». Autres formats laissés tels quels. */
 function formaterTelephone(s) {
   const brut = String(s ?? '').trim();
   let ch = brut.replace(/\D/g, '');
@@ -1275,46 +1228,79 @@ function enregistrer() {
 }
 function clientParId(id) { return etat.clients.find((c) => c.id === id) || null; }
 function recuParId(id) { return etat.recus.find((r) => r.id === id) || null; }
-function seancesEnAttente(clientId) {
-  return etat.seances.filter((s) => s.clientId === clientId && !s.recuId).sort((a, b) => a.date.localeCompare(b.date));
+function copieClient(c) {
+  const { id, prenom, nom, adresse, ville, province, codePostal, cellulaire, courriel } = c;
+  return { id, prenom, nom, adresse: adresse || '', ville: ville || '', province: province || '', codePostal: codePostal || '', cellulaire: cellulaire || '', courriel: courriel || '' };
 }
-function profilClient(c) { return fusionner(structuredClone(etat.parametres.profilDefaut), c?.profil || {}); }
+function normaliserCodePostal(s) {
+  const t = String(s || '').toUpperCase().replace(/\s+/g, '');
+  return /^[A-Z]\d[A-Z]\d[A-Z]\d$/.test(t) ? t.slice(0, 3) + ' ' + t.slice(3) : String(s || '').trim().toUpperCase();
+}
+/** « 1234, avenue des Érables » + « Laval (Québec) H7N 1A1 » */
+function lignesAdresse(c) {
+  if (!c) return [];
+  const ville = (c.ville || c.codePostal) ? [c.ville, c.province ? `(${c.province})` : '', c.codePostal].filter(Boolean).join(' ') : '';
+  return [c.adresse, ville].filter((l) => l && l.trim());
+}
 
-/** Convertit les données de la première version (un reçu = une séance). */
+/** Met à jour les données des versions précédentes. */
 function migrer(e) {
-  if (!e || e.version >= VERSION_DONNEES) return e;
-  const p = e.parametres || {};
-  const anciennesAsso = p.association || {};
+  if (!e) return e;
+  if ((e.version || 1) < 3) e = migrerVersAMPQ(e);
+  if (e.version === 3) {
+    // Correction : le 7205, boul. Gouin Est est l'adresse de l'AMPQ, pas celle de la clinique.
+    const d = DEFAUTS.parametres;
+    const corriger = (pr, as) => {
+      if (pr && pr.adresse === '7205, boul. Gouin Est') Object.assign(pr, { adresse: d.praticien.adresse, ville: d.praticien.ville, province: d.praticien.province, codePostal: d.praticien.codePostal });
+      if (as && /Jean-Talon/.test(as.adresse || '')) as.adresse = d.association.adresse;
+    };
+    corriger(e.parametres?.praticien, e.parametres?.association);
+    for (const r of e.recus || []) corriger(r.praticien, r.association);
+    e.version = 4;
+  }
+  return e;
+}
+/** Convertit les données des versions 1 et 2 (modèle CPMDQ) vers le modèle AMPQ (version 3). */
+function migrerVersAMPQ(e) {
+  const p = e.parametres || {}, ancien = p.praticien || {}, d = DEFAUTS.parametres;
+  const praticien = { ...d.praticien };
+  if (ancien.nom) { praticien.nom = ancien.nom; praticien.clinique = ancien.nom; }
+  if (ancien.telephone) praticien.telephone = ancien.telephone;
+  if (ancien.courriel) praticien.courriel = ancien.courriel;
   const parametres = {
-    ...p,
-    association: { ...DEFAUTS.parametres.association, licence: anciennesAsso.licence || DEFAUTS.parametres.association.licence },
-    praticien: { ...DEFAUTS.parametres.praticien, ...(p.praticien || {}) },
-    taxes: { ...DEFAUTS.parametres.taxes, ...(p.taxes || {}), incluses: true }
+    praticien,
+    association: { ...d.association },
+    tarifHoraire: p.tarifHoraire ?? d.tarifHoraire,
+    dureeDefaut: p.dureeDefaut ?? d.dureeDefaut,
+    modesPaiement: p.modesPaiement || d.modesPaiement,
+    taxes: { ...d.taxes, ...(p.taxes || {}) },
+    courriel: { ...d.courriel, ...(p.courriel || {}) },
+    numerotation: p.numerotation || { compteurs: {} },
+    signature: p.signature || ''
   };
-  if (!parametres.praticien.telephone) parametres.praticien.telephone = DEFAUTS.parametres.praticien.telephone;
-  delete parametres.typesMassage;
   const clients = (e.clients || []).map((c) => ({
-    id: c.id, prenom: c.prenom, nom: c.nom, dateNaissance: '', noPolice: '',
-    courriel: c.courriel || '', cellulaire: c.cellulaire || '', payeurHabituel: c.payeurHabituel || '',
-    assure: {}, notes: c.notes || '', creeLe: c.creeLe
+    id: c.id, prenom: c.prenom || '', nom: c.nom || '',
+    adresse: c.adresse || '', ville: c.ville || '', province: c.province || 'Québec', codePostal: c.codePostal || '',
+    cellulaire: c.cellulaire || '', courriel: c.courriel || '', payeurHabituel: c.payeurHabituel || '', notes: c.notes || '', creeLe: c.creeLe
   }));
-  const seances = [];
   const recus = (e.recus || []).map((r) => {
-    const s = { id: uid(), clientId: r.client?.id, clientNom: nomComplet(r.client), date: r.dateTraitement, duree: r.duree,
-      montant: r.total, modePaiement: r.modePaiement, recuId: r.statut === 'annule' ? null : r.id, creeLe: r.creeLe };
-    seances.push(s);
+    const s = (r.seances && r.seances[0]) || {};
+    const pers = r.patient || r.client || {};
+    const actuel = clients.find((c) => c.id === pers.id);
     return {
       id: r.id, numero: r.numero, annee: r.annee, sequence: r.sequence, dateEmission: r.dateEmission,
-      patient: { id: r.client?.id, prenom: r.client?.prenom, nom: r.client?.nom, dateNaissance: '', noPolice: '' },
-      assure: null, payePar: r.payePar || '',
-      clinique: instantaneClinique(DEFAUTS.parametres.profilDefaut, DEFAUTS.parametres.choix),
-      seances: [{ id: s.id, date: s.date, duree: s.duree, montant: s.montant, modePaiement: s.modePaiement }],
-      montantSaisi: r.montantSaisi, sousTotal: r.sousTotal, tps: r.tps, tvq: r.tvq, total: r.total, taxes: r.taxes,
-      praticien: r.praticien, association: parametres.association, piedDePage: r.piedDePage,
+      date: s.date || r.dateTraitement || r.dateEmission,
+      duree: s.duree || r.duree || 60,
+      client: copieClient({ ...(actuel || {}), ...pers, id: pers.id }),
+      payePar: r.payePar || '',
+      intervention: { type: 'massage', autre: '' },
+      montantSaisi: r.total, sousTotal: r.sousTotal, tps: r.tps, tvq: r.tvq, total: r.total, taxes: r.taxes || parametres.taxes,
+      modePaiement: s.modePaiement || r.modePaiement || '',
+      praticien: { ...praticien }, association: { ...parametres.association },
       statut: r.statut, annuleLe: r.annuleLe, creeLe: r.creeLe, duplicatas: r.duplicatas || [], envois: r.envois || []
     };
   });
-  return { ...e, version: VERSION_DONNEES, parametres, clients, seances, recus };
+  return { version: 3, parametres, clients, recus, preferences: e.preferences || { dernierModePaiement: '' }, derniereSauvegarde: e.derniereSauvegarde || null };
 }
 
 /* =========================================================================
@@ -1345,141 +1331,79 @@ function prochainNumero(dateISO) {
   const sequence = Math.max(compteur, plusGrandNumero(annee)) + 1;
   return { annee, sequence, numero: `${annee}-${String(sequence).padStart(4, '0')}` };
 }
-/** Copie figée des renseignements cliniques (avec la liste des choix du moment). */
-function instantaneClinique(profil, choix) {
-  const liste = (options, coches) => [...new Set([...options, ...(coches || [])])].map((libelle) => ({ libelle, coche: (coches || []).includes(libelle) }));
-  return {
-    problemeSante: profil.problemeSante || '',
-    cnesst: !!profil.cnesst, cnesstPrecision: profil.cnesstPrecision || '',
-    grossesse: !!profil.grossesse, grossessePrecision: profil.grossessePrecision || '',
-    examens: liste(choix.examens, profil.examens),
-    traitements: liste(choix.traitements, profil.traitements),
-    techniques: liste(choix.techniques, profil.techniques),
-    autreTechnique: profil.autreTechnique || ''
-  };
-}
-/** Coût par séance si toutes les séances ont le même montant, sinon null. */
-function coutParSeance(r) {
-  const m = [...new Set(r.seances.map((s) => s.montant))];
-  return m.length === 1 ? m[0] : null;
+/** Lignes de taxes affichées sous le montant (aperçu et PDF). */
+function lignesTaxes(r) {
+  const t = r.taxes;
+  if (!t.actives) return [];
+  const no = (n) => n || '';
+  if (t.incluses) return [
+    { txt: `TPS (${formatTaux(t.tauxTps)} %) : ${argent(r.tps)} — N° TPS : `, no: no(t.noTps) },
+    { txt: `TVQ (${formatTaux(t.tauxTvq)} %) : ${argent(r.tvq)} — N° TVQ : `, no: no(t.noTvq) },
+    { txt: `Montant avant taxes : ${argent(r.sousTotal)}` }
+  ];
+  return [
+    { txt: `Montant avant taxes : ${argent(r.sousTotal)}` },
+    { txt: `TPS (${formatTaux(t.tauxTps)} %) : ${argent(r.tps)} — N° TPS : `, no: no(t.noTps) },
+    { txt: `TVQ (${formatTaux(t.tauxTvq)} %) : ${argent(r.tvq)} — N° TVQ : `, no: no(t.noTvq) }
+  ];
 }
 
 /* =========================================================================
    6. LE REÇU EN HTML (aperçu à l'écran)
    ========================================================================= */
 function htmlRecu(r, o = {}) {
-  const p = etat.parametres, pr = r.praticien, as = r.association, pt = r.patient, cl = r.clinique, t = r.taxes;
+  const p = etat.parametres, pr = r.praticien, as = r.association, c = r.client, t = r.taxes;
   const vide = (x) => `<span class="vide">${x}</span>`;
-  const boite = (coche) => `<span class="boite${coche ? ' coche' : ''}"></span>`;
-  const cases = (liste) => liste.map((c) => `<span>${boite(c.coche)}${esc(c.libelle)}</span>`).join('');
-  const ouiNon = (v, precision) => `<span>${boite(v)}Oui</span><span>${boite(!v)}Non</span>${v && precision ? `<span>Précisez : ${esc(precision)}</span>` : ''}`;
-  const pair = (lib, val) => val ? `<div><span class="lib">${lib} :</span> ${esc(val)}</div>` : '';
-  const cout = coutParSeance(r);
-  const lib = t.actives && t.incluses ? ' (taxes incluses)' : '';
-  let taxesHtml = '';
-  if (t.actives && t.incluses) {
-    taxesHtml = `
-      <div class="total"><span>Total des honoraires</span><span>${argent(r.total)}</span></div>
-      <div class="petit"><span>Taxes incluses : TPS (${formatTaux(t.tauxTps)} %) ${argent(r.tps)} · TVQ (${formatTaux(t.tauxTvq)} %) ${argent(r.tvq)}</span></div>
-      <div class="petit"><span>Montant avant taxes : ${argent(r.sousTotal)}</span></div>`;
-  } else if (t.actives) {
-    taxesHtml = `
-      <div><span>Sous-total</span><span>${argent(r.sousTotal)}</span></div>
-      <div><span>TPS (${formatTaux(t.tauxTps)} %)</span><span>${argent(r.tps)}</span></div>
-      <div><span>TVQ (${formatTaux(t.tauxTvq)} %)</span><span>${argent(r.tvq)}</span></div>
-      <div class="total"><span>Total des honoraires</span><span>${argent(r.total)}</span></div>`;
-  } else {
-    taxesHtml = `<div class="total"><span>Total des honoraires</span><span>${argent(r.total)}</span></div>`;
-  }
-  const numeros = t.actives && (t.noTps || t.noTvq)
-    ? `<div class="petit"><span>${[t.noTps ? 'N° TPS : ' + esc(t.noTps) : '', t.noTvq ? 'N° TVQ : ' + esc(t.noTvq) : ''].filter(Boolean).join(' · ')}</span></div>` : '';
-  const assure = r.assure && r.assure.nom ? `
-      <div class="bloc bloc-large">
-        <div class="etiq">Information sur l'assuré</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;column-gap:14px">
-          ${pair('Nom et prénom', r.assure.nom)}${pair('Ville et province', r.assure.villeProvince)}
-          ${pair('Employeur', r.assure.employeur)}${pair('Occupation', r.assure.occupation)}
-          ${pair('Tél. (bureau)', r.assure.telBureau)}${pair('Tél. (résidence)', r.assure.telResidence)}
-        </div>
-      </div>` : '';
-  const techniques = cases(cl.techniques) + `<span>${boite(!!cl.autreTechnique)}Autre${cl.autreTechnique ? ' : ' + esc(cl.autreTechnique) : ''}</span>`;
+  const ch = (lib, v, cls = '', defaut = '') => `<div class="ch ${cls}"><span class="lib">${lib} :</span><span class="val">${v ? esc(v) : defaut}</span></div>`;
+  const boite = (x) => `<span class="boite${x ? ' coche' : ''}"></span>`;
+  const autre = r.intervention?.type === 'autre';
+  const taxes = lignesTaxes(r).map((l) => esc(l.txt) + (l.no !== undefined ? (l.no ? esc(l.no) : vide('à inscrire dans les Paramètres')) : '')).join('<br>');
+  const manque = (x) => o.provisoire ? vide(x) : '';
   return `
     ${r.statut === 'annule' ? '<div class="filigrane">ANNULÉ</div>' : ''}
     <div class="entete">
-      ${p.logo ? `<img class="logo" src="${p.logo}" alt="">` : ''}
+      <div class="sigle">${esc(as.sigle)}</div>
       <div class="asso">
-        <div class="syndicat">${esc(as.syndicat)}</div>
-        <div class="loi">${esc(as.loi)}</div>
-        <div class="confed">${esc(as.confederation)}</div>
+        <div class="nom">${esc(as.nom)}</div>
+        <div class="coord">${esc(as.adresse)}<br>${esc(as.telephones)}</div>
       </div>
-    </div>
-    <div class="bande"></div>
-    <div class="titre-recu">
-      <div>
-        <h1>REÇU</h1>
-        <div class="sous-titre">DÉCLARATION DU PRATICIEN TRAITANT</div>
+      <div class="num">
+        <div class="titre">REÇU</div>
+        <div class="n">${esc(r.numero)}</div>
+        <div class="d">émis le ${dateLongue(r.dateEmission)}</div>
+        ${o.provisoire ? '<span class="provisoire">numéro attribué à la création</span>' : ''}
         ${o.duplicata ? `<div class="duplicata">DUPLICATA — réémis le ${dateLongue(o.dateDuplicata)}</div>` : ''}
       </div>
-      <div class="numero">
-        N° <b>${esc(r.numero)}</b>
-        ${o.provisoire ? '<span class="provisoire">numéro attribué à la création du reçu</span>' : '<br>'}
-        Date d'émission : ${dateLongue(r.dateEmission)}
-      </div>
     </div>
-    <div class="blocs">
-      <div class="bloc">
-        <div class="etiq">Massothérapeute</div>
-        <div class="fort">${esc(pr.nom)}</div>
-        ${pr.titre ? `<div class="lib">${esc(pr.titre)}</div>` : ''}
-        ${[pr.adresse1, pr.adresse2, pr.telephone ? 'Tél. : ' + pr.telephone : '', pr.courriel].filter(Boolean).map(esc).join('<br>')}
-        <div>N° de licence : <b>${esc(as.licence)}</b></div>
-      </div>
-      <div class="bloc">
-        <div class="etiq">Information sur le patient</div>
-        ${pt ? `<div class="fort">${esc(nomComplet(pt))}</div>
-          <div><span class="lib">Date de naissance :</span> ${pt.dateNaissance ? dateLongue(pt.dateNaissance) : vide('à inscrire dans la fiche du client')}</div>
-          ${pair('N° de police', pt.noPolice)}` : vide('Choisissez un patient')}
-        ${pair('Problème de santé', cl.problemeSante)}
-        ${pair('Payé par', r.payePar)}
-      </div>
-      ${assure}
+    <div class="trait"></div>
+    <div class="rang">${ch('Nom', nomComplet(c), 'w2', manque('Choisissez un client'))}${ch('Date', dateLongue(r.date))}</div>
+    <div class="rang">${ch('Adresse', c?.adresse, 'w2', c ? manque('adresse à inscrire dans la fiche du client') : '')}${ch('Tél.', c?.cellulaire)}</div>
+    <div class="rang">${ch('Ville', c?.ville, 'w2')}${ch('Province', c?.province)}${ch('Code postal', c?.codePostal)}</div>
+    ${r.payePar ? `<div class="rang">${ch('Payé par', r.payePar)}</div>` : ''}
+    <div class="rang">
+      ${ch('Montant', argent(r.total) + (t.actives && t.incluses ? ' (taxes incluses)' : ''))}
+      <div class="ch f0"><span class="lib">Mode de paiement : <b>${esc(r.modePaiement)}</b></span></div>
     </div>
-    <div class="clinique">
-      <div class="rang"><b style="min-width:auto">Ce cas relève-t-il de la Commission du travail (CNESST)?</b>${ouiNon(cl.cnesst, cl.cnesstPrecision)}</div>
-      <div class="rang"><b style="min-width:auto">La grossesse est-elle la cause de cet état?</b>${ouiNon(cl.grossesse, cl.grossessePrecision)}</div>
-      <div class="rang"><b>Examens :</b>${cases(cl.examens)}</div>
-      <div class="rang"><b>Traitements :</b>${cases(cl.traitements)}</div>
-      <div class="rang"><b>Techniques :</b>${techniques}</div>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div class="taxes">${taxes}</div>
+      ${r.statut !== 'annule' ? '<span class="tampon" style="margin-right:18px">PAYÉ</span>' : ''}
     </div>
-    <table>
-      <thead><tr><th>Date de la séance</th><th>Durée du massage</th><th>Mode de paiement</th><th class="droite">Montant${lib}</th></tr></thead>
-      <tbody>${r.seances.length ? r.seances.map((s) => `<tr>
-        <td>${s.date ? dateLongue(s.date) : vide('—')}</td><td>${s.duree ? s.duree + ' minutes' : vide('—')}</td>
-        <td>${esc(s.modePaiement) || vide('—')}</td><td class="droite">${argent(s.montant)}</td></tr>`).join('')
-        : `<tr><td colspan="4">${vide('Aucune séance')}</td></tr>`}</tbody>
-    </table>
-    <div class="bas-tableau">
-      ${r.statut !== 'annule' ? '<div class="tampon">PAYÉ</div>' : '<div></div>'}
-      <div class="totaux">
-        <div><span>Nombre de séances</span><span>${r.seances.length}</span></div>
-        ${cout !== null && r.seances.length ? `<div><span>Coût par séance${lib}</span><span>${argent(cout)}</span></div>` : ''}
-        ${taxesHtml}
-        ${numeros}
-      </div>
-    </div>
-    <div class="confidentialite">${esc(as.confidentialite)}</div>
-    <div class="signature-zone">
-      <div class="signature">
-        <div class="zone">${p.signature ? `<img src="${p.signature}" alt="Signature">` : vide('[signature : à ajouter dans les Paramètres]')}</div>
-        <div class="ligne">${esc(pr.nom)}${pr.titre ? ' — ' + esc(pr.titre) : ''} · N° de licence : ${esc(as.licence)}</div>
-      </div>
-      <div class="date-sig">Date : ${dateLongue(r.dateEmission)}</div>
-    </div>
-    <div class="pied"><div>${esc(as.coordonnees)}${as.coordonnees && r.piedDePage ? '<br>' : ''}${esc(r.piedDePage)}</div></div>`;
+    <div class="rang"><span class="lib">Intervention :</span><span>${boite(!autre)}massage thérapeutique</span>
+      <div class="ch"><span class="lib">${boite(autre)}autre :</span><span class="val">${autre ? esc(r.intervention.autre) : ''}</span></div></div>
+    <div class="section">MASSOTHÉRAPEUTE</div>
+    <div class="rang" style="margin-top:6px">${ch('Nom du massothérapeute', pr.nom, 'w2')}${ch('#', pr.membre, '', manque('n° de membre à inscrire'))}</div>
+    <div class="rang">${ch('Nom de la clinique', pr.clinique)}</div>
+    <div class="rang">${ch('Adresse', pr.adresse, 'w2')}${ch('Tél.', pr.telephone)}</div>
+    <div class="rang">${ch('Ville', pr.ville, 'w2')}${ch('Province', pr.province)}${ch('Code postal', pr.codePostal)}</div>
+    <div class="sig"><div>
+      <div class="zone">${p.signature ? `<img src="${p.signature}" alt="Signature">` : vide('[signature : à ajouter dans les Paramètres]')}</div>
+      <div class="ligne">Signature du thérapeute</div>
+    </div></div>
+    <div class="pied"><span>Pour nous contacter : <b>${esc(as.courriel)}</b></span><span class="client">CLIENT</span></div>`;
 }
 
 /* =========================================================================
-   7. LE REÇU EN PDF (format lettre, dessiné avec jsPDF; plusieurs pages au besoin)
+   7. LE REÇU EN PDF (format lettre, dessiné avec jsPDF)
    ========================================================================= */
 const CARACTERES_PDF_EXTRA = '€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ';
 function textePDF(s) {
@@ -1515,282 +1439,136 @@ function dessinerTampon(doc, cx, cy, couleur) {
 function creerPDF(r, o = {}) {
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ unit: 'pt', format: 'letter' });
-  const p = etat.parametres, pr = r.praticien, as = r.association, pt = r.patient || {}, cl = r.clinique, t = r.taxes;
-  const W = 612, H = 792, M = 54, XD = W - M, LARGEUR = W - 2 * M, BAS = H - 72;
-  const C = { sauge: [125, 148, 113], fonce: [79, 100, 71], pale: [238, 242, 234], zebre: [246, 248, 244], encre: [34, 34, 34], gris: [102, 102, 102], ligne: [217, 224, 212], vert: [46, 125, 50], avert: [154, 91, 0], rouge: [179, 38, 30] };
+  const p = etat.parametres, pr = r.praticien, as = r.association, c = r.client || {}, t = r.taxes;
+  const W = 612, H = 792, M = 50, XD = W - M;
+  const C = { encre: [29, 29, 29], lib: [51, 51, 51], gris: [85, 85, 85], ligne: [120, 120, 120], rouge: [198, 40, 40], vert: [46, 125, 50], avert: [154, 91, 0] };
   const T = textePDF;
-  const police = (style, taille, couleur = C.encre) => { doc.setFont('helvetica', style); doc.setFontSize(taille); doc.setTextColor(...couleur); };
-  const largeurTexte = (s) => doc.getTextWidth(T(s));
-  let y = 0;
-
+  const police = (style, taille, couleur = C.encre, famille = 'helvetica') => { doc.setFont(famille, style); doc.setFontSize(taille); doc.setTextColor(...couleur); };
+  const largeur = (s) => doc.getTextWidth(T(s));
   doc.setProperties({ title: T(`Reçu ${r.numero}`), author: T(pr.nom), subject: T('Reçu de massothérapie'), creator: T('Reçus de massothérapie') });
 
-  const nouvellePage = () => {
-    doc.addPage();
-    y = 50;
-    police('bold', 10, C.fonce);
-    doc.text(T(`Reçu n° ${r.numero} — ${nomComplet(pt)} (suite)`), M, y);
-    y += 18;
-  };
-  const espace = (h) => { if (y + h > BAS) nouvellePage(); };
-
-  /* --- En-tête : logo + association --- */
-  const yHaut = 44;
-  let yLogoBas = yHaut, xAsso = M;
-  if (p.logo) {
-    try {
-      const props = doc.getImageProperties(p.logo);
-      const lw = 68, lh = lw * props.height / props.width;
-      doc.addImage(p.logo, formatImage(p.logo), M, yHaut, lw, lh, 'logo', 'FAST');
-      yLogoBas = yHaut + lh; xAsso = M + 82;
-    } catch (e) { console.warn('Logo non ajouté au PDF', e); }
-  }
-  let ya = yHaut + 22;
-  police('bold', 12, C.fonce);
-  for (const l of doc.splitTextToSize(T(as.syndicat.toUpperCase()), XD - xAsso)) { doc.text(l, xAsso, ya); ya += 15; }
-  police('normal', 10.5); doc.text(T(as.loi), xAsso, ya); ya += 14;
-  police('normal', 9.5, C.gris);
-  for (const l of doc.splitTextToSize(T(as.confederation), XD - xAsso)) { doc.text(l, xAsso, ya); ya += 12; }
-  const yBande = Math.max(yLogoBas, ya - 8) + 9;
-  doc.setFillColor(...C.sauge); doc.rect(M, yBande, LARGEUR, 3, 'F');
-
-  /* --- Titre, numéro --- */
-  y = yBande + 30;
-  police('bold', 22, C.fonce); doc.setCharSpace(2); doc.text('REÇU', M, y); doc.setCharSpace(0);
-  police('bold', 9, C.fonce); doc.setCharSpace(0.9); doc.text(T('DÉCLARATION DU PRATICIEN TRAITANT'), M, y + 14); doc.setCharSpace(0);
-  police('bold', 13);
-  const largeurNum = largeurTexte(r.numero);
-  doc.text(T(r.numero), XD, y - 8, { align: 'right' });
-  police('normal', 10.5);
-  doc.text('N° ', XD - largeurNum, y - 8, { align: 'right' });
-  doc.text(T("Date d'émission : " + dateLongue(r.dateEmission)), XD, y + 8, { align: 'right' });
-  if (o.duplicata) { police('bold', 10, C.avert); doc.text(T('DUPLICATA — réémis le ' + dateLongue(o.dateDuplicata)), M, y + 28); }
-  y += o.duplicata ? 40 : 28;
-
-  /* --- Blocs : massothérapeute | patient --- */
-  const largeurBloc = (LARGEUR - 12) / 2, pad = 10, largeurInt = largeurBloc - 2 * pad - 4;
-  // Chaque élément devient une ou plusieurs lignes : { dy, segments: [{ txt, style, taille, couleur, dx?, espace? }] }
-  const preparer = (items, largeur) => {
-    const lignes = [];
-    for (const it of items) {
-      if (it.etiquette) { lignes.push({ dy: 0, segments: [{ txt: T(it.etiquette), style: 'bold', taille: 7.5, couleur: C.fonce, espace: 0.8 }] }); continue; }
-      if (it.lib !== undefined) {
-        if (!it.val) continue;
-        police('normal', 10); const lw = largeurTexte(it.lib + ' : ');
-        police(it.gras ? 'bold' : 'normal', 10);
-        const vals = doc.splitTextToSize(T(it.val), largeur - lw);
-        vals.forEach((v, i) => lignes.push({ dy: 13, segments: [
-          ...(i === 0 ? [{ txt: T(it.lib + ' : '), style: 'normal', taille: 10, couleur: C.gris }] : []),
-          { txt: v, style: it.gras ? 'bold' : 'normal', taille: 10, couleur: C.encre, dx: lw }] }));
-        continue;
-      }
-      police(it.style || 'normal', it.taille || 10);
-      doc.splitTextToSize(T(it.txt), largeur).forEach((l, i) => lignes.push({ dy: i === 0 ? (it.dy || 13) : (it.taille || 10) + 3, segments: [{ txt: l, style: it.style || 'normal', taille: it.taille || 10, couleur: it.couleur || C.encre }] }));
-    }
-    return lignes;
-  };
-  const hauteurLignes = (lignes) => lignes.reduce((s, l) => s + l.dy, 0);
-  const dessinerLignes = (lignes, x, yDepart) => {
-    let yy = yDepart;
-    for (const l of lignes) {
-      yy += l.dy;
-      let cx = x;
-      for (const s of l.segments) {
-        if (s.dx !== undefined) cx = x + s.dx;
-        police(s.style, s.taille, s.couleur);
-        if (s.espace) doc.setCharSpace(s.espace);
-        doc.text(s.txt, cx, yy);
-        cx += doc.getTextWidth(s.txt) + (s.espace ? s.espace * (s.txt.length - 1) : 0);
-        doc.setCharSpace(0);
-      }
+  /** Champ « Libellé : valeur » sur une ligne, de x1 à x2, valeur soulignée. */
+  const champ = (lib, valeur, x1, x2, y) => {
+    police('normal', 11, C.lib);
+    const l = T(lib + ' :');
+    doc.text(l, x1, y);
+    const xv = x1 + doc.getTextWidth(l) + 6;
+    doc.setDrawColor(...C.ligne); doc.setLineWidth(0.7); doc.line(xv - 2, y + 3, x2, y + 3);
+    if (valeur) {
+      police('bold', 11);
+      let v = T(valeur);
+      while (v.length > 1 && doc.getTextWidth(v) > x2 - xv - 4) v = v.slice(0, -1);
+      doc.text(v, xv + 2, y);
     }
   };
-  const dessinerBloc = (x, largeur, lignes, hauteur, yBloc) => {
-    doc.setFillColor(...C.pale); doc.rect(x, yBloc, largeur, hauteur, 'F');
-    doc.setFillColor(...C.sauge); doc.rect(x, yBloc, 3, hauteur, 'F');
-    dessinerLignes(lignes, x + pad + 4, yBloc + pad + 6);
+  const caseACocher = (x, y, coche) => {
+    doc.setDrawColor(...C.encre); doc.setLineWidth(0.8); doc.rect(x, y - 8.5, 9, 9);
+    if (coche) { doc.setLineWidth(1.5); doc.line(x + 1.7, y - 4, x + 3.8, y - 1.6); doc.line(x + 3.8, y - 1.6, x + 7.8, y - 7.6); }
   };
-  const gauche = preparer([
-    { etiquette: 'MASSOTHÉRAPEUTE' },
-    { txt: pr.nom, style: 'bold', taille: 11.5, dy: 15 },
-    ...(pr.titre ? [{ txt: pr.titre, couleur: C.gris }] : []),
-    ...[pr.adresse1, pr.adresse2, pr.telephone ? 'Tél. : ' + pr.telephone : '', pr.courriel].filter(Boolean).map((txt) => ({ txt })),
-    { lib: 'N° de licence', val: as.licence, gras: true }
-  ], largeurInt);
-  const droite = preparer([
-    { etiquette: 'INFORMATION SUR LE PATIENT' },
-    { txt: nomComplet(pt) || '—', style: 'bold', taille: 11.5, dy: 15 },
-    { lib: 'Date de naissance', val: pt.dateNaissance ? dateLongue(pt.dateNaissance) : '—' },
-    { lib: 'N° de police', val: pt.noPolice },
-    { lib: 'Problème de santé', val: cl.problemeSante },
-    { lib: 'Payé par', val: r.payePar }
-  ], largeurInt);
-  const hBloc = Math.max(hauteurLignes(gauche), hauteurLignes(droite)) + 2 * pad + 6;
-  dessinerBloc(M, largeurBloc, gauche, hBloc, y);
-  dessinerBloc(M + largeurBloc + 12, largeurBloc, droite, hBloc, y);
-  y += hBloc + 8;
 
-  if (r.assure && r.assure.nom) {
-    const a = r.assure, demi = (LARGEUR - 2 * pad - 4 - 14) / 2;
-    const g = preparer([{ etiquette: "INFORMATION SUR L'ASSURÉ" }, { lib: 'Nom et prénom', val: a.nom }, { lib: 'Employeur', val: a.employeur }, { lib: 'Tél. (bureau)', val: a.telBureau }], demi);
-    const d = preparer([{ etiquette: ' ' }, { lib: 'Ville et province', val: a.villeProvince }, { lib: 'Occupation', val: a.occupation }, { lib: 'Tél. (résidence)', val: a.telResidence }], demi);
-    const h = Math.max(hauteurLignes(g), hauteurLignes(d)) + 2 * pad + 6;
-    doc.setFillColor(...C.pale); doc.rect(M, y, LARGEUR, h, 'F');
-    doc.setFillColor(...C.sauge); doc.rect(M, y, 3, h, 'F');
-    dessinerLignes(g, M + pad + 4, y + pad + 6);
-    dessinerLignes(d, M + pad + 4 + demi + 14, y + pad + 6);
-    y += h + 8;
+  /* --- En-tête : sigle, association, numéro --- */
+  police('bold', 30);
+  const sigle = T(as.sigle);
+  doc.text(sigle, M, 80);
+  const lSigle = doc.getTextWidth(sigle);
+  doc.setDrawColor(...C.encre); doc.setLineWidth(2.6); doc.line(M, 87, M + lSigle, 87);
+  const xA = M + lSigle + 16, xNum = XD - 118;
+  let ya = 64;
+  police('bold', 14);
+  for (const l of doc.splitTextToSize(T(as.nom), xNum - xA - 10)) { doc.text(l, xA, ya); ya += 17; }
+  police('normal', 9.5);
+  for (const l of [...doc.splitTextToSize(T(as.adresse), xNum - xA - 10), ...doc.splitTextToSize(T(as.telephones), xNum - xA - 10)]) { doc.text(l, xA, ya); ya += 12.5; }
+  police('bold', 11); doc.setCharSpace(3); doc.text('REÇU', XD, 64, { align: 'right' }); doc.setCharSpace(0);
+  police('normal', 20, C.rouge); doc.text(T(r.numero), XD, 87, { align: 'right' });
+  police('normal', 9, C.gris); doc.text(T('émis le ' + dateLongue(r.dateEmission)), XD, 101, { align: 'right' });
+  if (o.duplicata) { police('bold', 9.5, C.avert); doc.text(T('DUPLICATA — réémis le ' + dateLongue(o.dateDuplicata)), XD, 115, { align: 'right' }); }
+
+  let y = Math.max(ya - 4, o.duplicata ? 120 : 106) + 12;
+  doc.setDrawColor(...C.encre); doc.setLineWidth(1.2); doc.line(M, y, XD, y);
+
+  /* --- Client --- */
+  const col = M + 318;            // début de la 2e colonne
+  const v1 = M + 250, v2 = M + 262, v3 = M + 380, v4 = M + 392;   // Ville | Province | Code postal
+  const pas = 27;
+  y += 28;
+  champ('Nom', nomComplet(c), M, col - 12, y); champ('Date', dateLongue(r.date), col, XD, y);
+  y += pas; champ('Adresse', c.adresse, M, col - 12, y); champ('Tél.', c.cellulaire, col, XD, y);
+  y += pas; champ('Ville', c.ville, M, v1, y); champ('Province', c.province, v2, v3, y); champ('Code postal', c.codePostal, v4, XD, y);
+  if (r.payePar) { y += pas; champ('Payé par', r.payePar, M, XD, y); }
+
+  /* --- Montant, paiement, taxes --- */
+  y += pas + 6;
+  champ('Montant', argent(r.total) + (t.actives && t.incluses ? ' (taxes incluses)' : ''), M, M + 300, y);
+  police('normal', 11, C.lib); const lm = 'Mode de paiement : ';
+  doc.text(T(lm), M + 314, y);
+  police('bold', 11); doc.text(T(r.modePaiement || ''), M + 314 + largeur(lm), y);
+  if (r.statut !== 'annule') {
+    const cx = XD - 52, cy = y + 26, tourner = rotation(cx, cy, 5), lw = 80, lh = 24;
+    const coins = [[-lw / 2, -lh / 2], [lw / 2, -lh / 2], [lw / 2, lh / 2], [-lw / 2, lh / 2]].map(([a, b]) => tourner(a, b));
+    doc.setDrawColor(...C.vert); doc.setLineWidth(2.2);
+    for (let i = 0; i < 4; i++) { const a = coins[i], b = coins[(i + 1) % 4]; doc.line(a[0], a[1], b[0], b[1]); }
+    police('bold', 13, C.vert); texteTourne(doc, 'PAYÉ', cx, cy, 5, 3.5, 4.7);
   }
-
-  /* --- Renseignements cliniques (cases à cocher) --- */
-  const largeurClin = LARGEUR - 2 * pad, colonne = 74, tailleClin = 9.5, interligne = 13.5;
-  const rangees = [];   // chaque rangée : liste d'éléments { type: 'texte'|'case', x, txt?, gras?, coche? }
-  const ajouterRangee = (libelle, cases, col) => {
-    police('bold', tailleClin);
-    let rangee = [{ type: 'texte', x: 0, txt: T(libelle), gras: true }];
-    const debut = col ?? (largeurTexte(libelle) + 10);
-    let x = debut;
-    for (const c of cases) {
-      police('normal', tailleClin);
-      const w = (c.sansCase ? 0 : 13) + largeurTexte(c.txt) + 12;
-      if (x + w - 12 > largeurClin && rangee.length > 1) { rangees.push(rangee); rangee = []; x = col ?? 0; }
-      if (!c.sansCase) rangee.push({ type: 'case', x, coche: c.coche });
-      rangee.push({ type: 'texte', x: x + (c.sansCase ? 0 : 13), txt: T(c.txt) });
-      x += w;
-    }
-    rangees.push(rangee);
-  };
-  const ouiNon = (v, precision) => [{ txt: 'Oui', coche: v }, { txt: 'Non', coche: !v }, ...(v && precision ? [{ txt: 'Précisez : ' + precision, sansCase: true }] : [])];
-  const enCases = (liste) => liste.map((c) => ({ txt: c.libelle, coche: c.coche }));
-  ajouterRangee('Ce cas relève-t-il de la Commission du travail (CNESST)?', ouiNon(cl.cnesst, cl.cnesstPrecision));
-  ajouterRangee('La grossesse est-elle la cause de cet état?', ouiNon(cl.grossesse, cl.grossessePrecision));
-  ajouterRangee('Examens :', enCases(cl.examens), colonne);
-  ajouterRangee('Traitements :', enCases(cl.traitements), colonne);
-  ajouterRangee('Techniques :', [...enCases(cl.techniques), { txt: 'Autre' + (cl.autreTechnique ? ' : ' + cl.autreTechnique : ''), coche: !!cl.autreTechnique }], colonne);
-  const hClin = rangees.length * interligne + 12;
-  espace(hClin);
-  doc.setDrawColor(...C.ligne); doc.setLineWidth(1); doc.rect(M, y, LARGEUR, hClin);
-  let yc = y + 6;
-  for (const rangee of rangees) {
-    yc += interligne;
-    for (const el of rangee) {
-      if (el.type === 'case') {
-        const bx = M + pad + el.x, by = yc - 8;
-        doc.setDrawColor(...C.encre); doc.setLineWidth(0.8); doc.rect(bx, by, 8.5, 8.5);
-        if (el.coche) { doc.setLineWidth(1.4); doc.line(bx + 1.6, by + 4.6, bx + 3.6, by + 6.9); doc.line(bx + 3.6, by + 6.9, bx + 7.4, by + 1.4); }
-      } else {
-        police(el.gras ? 'bold' : 'normal', tailleClin);
-        doc.text(el.txt, M + pad + el.x, yc);
-      }
+  const taxes = lignesTaxes(r);
+  if (taxes.length) {
+    y += 6;
+    for (const l of taxes) {
+      y += 13;
+      police('normal', 9.5, C.gris);
+      doc.text(T(l.txt + (l.no || '')), M + 70, y);
     }
   }
-  y += hClin + 10;
 
-  /* --- Tableau des séances --- */
-  const col = { date: M + 9, duree: M + 175, mode: M + 290, montant: XD - 9 };
-  const libMontant = t.actives && t.incluses ? 'MONTANT (TAXES INCL.)' : 'MONTANT';
-  const enteteTableau = () => {
-    doc.setFillColor(...C.fonce); doc.rect(M, y, LARGEUR, 20, 'F');
-    police('bold', 8, [255, 255, 255]); doc.setCharSpace(0.6);
-    doc.text(T('DATE DE LA SÉANCE'), col.date, y + 13.5);
-    doc.text(T('DURÉE DU MASSAGE'), col.duree, y + 13.5);
-    doc.text('MODE DE PAIEMENT', col.mode, y + 13.5);
-    doc.setCharSpace(0);
-    doc.text(T(libMontant), col.montant, y + 13.5, { align: 'right' });
-    y += 20;
-  };
-  espace(20 + 18 * Math.min(r.seances.length, 3));
-  enteteTableau();
-  r.seances.forEach((s, i) => {
-    if (y + 17 > BAS - 40) { nouvellePage(); enteteTableau(); }
-    if (i % 2 === 1) { doc.setFillColor(...C.zebre); doc.rect(M, y, LARGEUR, 17, 'F'); }
-    police('normal', 10);
-    doc.text(T(dateLongue(s.date)), col.date, y + 12);
-    doc.text(T(s.duree + ' minutes'), col.duree, y + 12);
-    doc.text(T(s.modePaiement || ''), col.mode, y + 12);
-    doc.text(T(argent(s.montant)), col.montant, y + 12, { align: 'right' });
-    y += 17;
-  });
-  doc.setDrawColor(...C.ligne); doc.setLineWidth(1); doc.line(M, y, XD, y);
+  /* --- Intervention --- */
+  y += pas + 2;
+  const autre = r.intervention?.type === 'autre';
+  police('normal', 11, C.lib); doc.text('Intervention :', M, y);
+  let x = M + largeur('Intervention :') + 12;
+  caseACocher(x, y, !autre); x += 14;
+  police('normal', 11); doc.text(T('massage thérapeutique'), x, y); x += largeur('massage thérapeutique') + 22;
+  caseACocher(x, y, autre); x += 14;
+  champ('autre', autre ? r.intervention.autre : '', x, XD, y);
 
-  /* --- Totaux et tampon « PAYÉ » --- */
-  const lignesTot = [];
-  const cout = coutParSeance(r), libIncl = t.actives && t.incluses ? ' (taxes incluses)' : '';
-  lignesTot.push({ g: 'Nombre de séances', d: String(r.seances.length) });
-  if (cout !== null) lignesTot.push({ g: 'Coût par séance' + libIncl, d: argent(cout) });
-  if (t.actives && !t.incluses) {
-    lignesTot.push({ g: 'Sous-total', d: argent(r.sousTotal) });
-    lignesTot.push({ g: `TPS (${formatTaux(t.tauxTps)} %)`, d: argent(r.tps) });
-    lignesTot.push({ g: `TVQ (${formatTaux(t.tauxTvq)} %)`, d: argent(r.tvq) });
-  }
-  lignesTot.push({ g: 'Total des honoraires', d: argent(r.total), total: true });
-  const petites = [];
-  if (t.actives && t.incluses) {
-    petites.push(`Taxes incluses : TPS (${formatTaux(t.tauxTps)} %) ${argent(r.tps)} · TVQ (${formatTaux(t.tauxTvq)} %) ${argent(r.tvq)}`);
-    petites.push(`Montant avant taxes : ${argent(r.sousTotal)}`);
-  }
-  if (t.actives && (t.noTps || t.noTvq)) petites.push([t.noTps ? 'N° TPS : ' + t.noTps : '', t.noTvq ? 'N° TVQ : ' + t.noTvq : ''].filter(Boolean).join(' · '));
-  const hTot = lignesTot.length * 15 + 10 + petites.length * 11 + 8;
-  espace(hTot + 6);
-  const xTot = XD - 262, xTotG = xTot + 9, xTotD = XD - 9;
-  let yt = y + 16;
-  for (const l of lignesTot) {
-    if (l.total) {
-      doc.setDrawColor(...C.fonce); doc.setLineWidth(1.5); doc.line(xTot, yt - 10, XD, yt - 10);
-      yt += 5; police('bold', 12);
-    } else police('normal', 10);
-    doc.text(T(l.g), xTotG, yt); doc.text(T(l.d), xTotD, yt, { align: 'right' });
-    yt += 15;
-  }
-  police('normal', 8.5, C.gris);
-  for (const l of petites) { doc.text(T(l), xTotG, yt - 2); yt += 11; }
-  if (r.statut !== 'annule') dessinerTampon(doc, M + 105, y + (yt - y) / 2 - 2, C.vert);
-  y = yt + 4;
+  /* --- Massothérapeute et clinique --- */
+  y += 36;
+  police('bold', 9, C.gris); doc.setCharSpace(1.5); doc.text(T('MASSOTHÉRAPEUTE'), M, y); doc.setCharSpace(0);
+  y += 22; champ('Nom du massothérapeute', pr.nom, M, col - 12, y); champ('#', pr.membre, col, XD, y);
+  y += pas; champ('Nom de la clinique', pr.clinique, M, XD, y);
+  y += pas; champ('Adresse', pr.adresse, M, col - 12, y); champ('Tél.', pr.telephone, col, XD, y);
+  y += pas; champ('Ville', pr.ville, M, v1, y); champ('Province', pr.province, v2, v3, y); champ('Code postal', pr.codePostal, v4, XD, y);
 
-  /* --- Confidentialité, signature, date --- */
-  police('italic', 8.5, C.gris);
-  const lignesConf = doc.splitTextToSize(T(as.confidentialite || ''), LARGEUR);
-  espace(lignesConf.length * 11 + 72);
-  police('italic', 8.5, C.gris);
-  doc.text(lignesConf, M, y + 6);
-  y += lignesConf.length * 11 + 4;
-  const ySig = y + 54, largeurSig = 240;
+  /* --- Signature --- */
+  const ySig = y + 74, xSig = XD - 245;
   if (p.signature) {
     try {
       const props = doc.getImageProperties(p.signature);
-      let sw = largeurSig, sh = sw * props.height / props.width;
-      if (sh > 50) { sh = 50; sw = sh * props.width / props.height; }
-      doc.addImage(p.signature, formatImage(p.signature), M, ySig - 3 - sh, sw, sh, 'signature', 'FAST');
+      let sh = 46, sw = sh * props.width / props.height;
+      if (sw > 235) { sw = 235; sh = sw * props.height / props.width; }
+      doc.addImage(p.signature, formatImage(p.signature), xSig + (245 - sw) / 2, ySig - 4 - sh, sw, sh, 'signature', 'FAST');
     } catch (e) { console.warn('Signature non ajoutée au PDF', e); }
   }
-  doc.setDrawColor(...C.encre); doc.setLineWidth(0.8); doc.line(M, ySig, M + largeurSig, ySig);
-  police('normal', 9.5);
-  doc.text(T(pr.nom + (pr.titre ? ' — ' + pr.titre : '') + ' · N° de licence : ' + as.licence), M, ySig + 12);
-  police('normal', 10);
-  doc.text(T('Date : ' + dateLongue(r.dateEmission)), XD, ySig, { align: 'right' });
+  doc.setDrawColor(...C.encre); doc.setLineWidth(0.8); doc.line(xSig, ySig, XD, ySig);
+  police('normal', 10); doc.text(T('Signature du thérapeute'), xSig + 122.5, ySig + 13, { align: 'center' });
 
-  /* --- Bas de chaque page (et filigrane « ANNULÉ ») --- */
-  const nbPages = doc.getNumberOfPages();
-  for (let i = 1; i <= nbPages; i++) {
-    doc.setPage(i);
-    doc.setDrawColor(...C.ligne); doc.setLineWidth(1); doc.line(M, H - 62, XD, H - 62);
-    police('normal', 8.5, C.gris);
-    let yp = H - 50;
-    for (const l of [as.coordonnees, r.piedDePage].filter(Boolean)) { doc.text(doc.splitTextToSize(T(l), LARGEUR)[0], W / 2, yp, { align: 'center' }); yp += 11; }
-    if (nbPages > 1) doc.text(`Page ${i} de ${nbPages}`, XD, H - 28, { align: 'right' });
-    if (r.statut === 'annule') {
-      doc.saveGraphicsState();
-      try { doc.setGState(new doc.GState({ opacity: 0.22 })); } catch { /* sans transparence */ }
-      police('bold', 96, C.rouge);
-      texteTourne(doc, 'ANNULÉ', W / 2, H / 2, 30, 6, 34);
-      doc.restoreGraphicsState();
-    }
+  /* --- Pied --- */
+  const yPied = ySig + 44;
+  police('normal', 9.5); const lc = 'Pour nous contacter : ';
+  doc.text(T(lc), M, yPied);
+  police('bold', 9.5); doc.text(T(as.courriel), M + largeur(lc), yPied);
+  police('bold', 10, C.rouge); doc.setCharSpace(1); doc.text('CLIENT', XD, yPied, { align: 'right' }); doc.setCharSpace(0);
+
+  if (r.statut === 'annule') {
+    doc.saveGraphicsState();
+    try { doc.setGState(new doc.GState({ opacity: 0.22 })); } catch { /* sans transparence */ }
+    police('bold', 96, C.rouge);
+    texteTourne(doc, 'ANNULÉ', W / 2, 330, 30, 6, 34);
+    doc.restoreGraphicsState();
   }
   return doc;
 }
 
 function nomFichierPDF(r, o = {}) {
-  const nom = sansAccents(nomComplet(r.patient)).replace(/[^A-Za-z0-9]+/g, '') || 'Patient';
+  const nom = sansAccents(nomComplet(r.client)).replace(/[^A-Za-z0-9]+/g, '') || 'Client';
   return `Recu_${r.numero}_${nom}${o.duplicata ? '_DUPLICATA' : ''}.pdf`;
 }
 function optionsDuplicata(duplicata) { return duplicata ? { duplicata: true, dateDuplicata: aujourdhuiISO() } : {}; }
@@ -1812,16 +1590,16 @@ function ouvrirPDF(r, o = {}) {
    8. ENVOI PAR COURRIEL (Gmail) — et texto pour la future version cellulaire
    ========================================================================= */
 function remplirModele(modele, r) {
-  const c = r.patient || {};
+  const c = r.client || {};
   const valeurs = {
     'prénom': c.prenom, 'prenom': c.prenom, 'nom': c.nom,
-    'date': periode(r.seances.map((s) => s.date)), 'numéro': r.numero, 'numero': r.numero, 'montant': argent(r.total)
+    'date': dateLongue(r.date), 'numéro': r.numero, 'numero': r.numero, 'montant': argent(r.total)
   };
   return String(modele || '').replace(/\[([^\]]+)\]/g, (tout, k) => valeurs[k.trim().toLowerCase()] ?? tout);
 }
 function courrielDestinataire(r) {
-  const actuel = r.patient && clientParId(r.patient.id);
-  return (actuel && actuel.courriel) || (r.patient && r.patient.courriel) || '';
+  const actuel = r.client && clientParId(r.client.id);
+  return (actuel && actuel.courriel) || (r.client && r.client.courriel) || '';
 }
 function urlGmail(a, objet, message) {
   return 'https://mail.google.com/mail/?view=cm&fs=1'
@@ -1829,7 +1607,7 @@ function urlGmail(a, objet, message) {
 }
 async function envoyerParCourriel(r, duplicata = false) {
   const a = courrielDestinataire(r);
-  if (!a && !(await demander(`${nomComplet(r.patient)} n'a pas d'adresse courriel au dossier.\n\nOuvrir Gmail quand même (vous taperez l'adresse vous-même)?`, { oui: 'Ouvrir Gmail' }))) return;
+  if (!a && !(await demander(`${nomComplet(r.client)} n'a pas d'adresse courriel au dossier.\n\nOuvrir Gmail quand même (vous taperez l'adresse vous-même)?`, { oui: 'Ouvrir Gmail' }))) return;
   const o = optionsDuplicata(duplicata);
   telechargerBlob(creerPDF(r, o).output('blob'), nomFichierPDF(r, o));
   window.open(urlGmail(a, remplirModele(etat.parametres.courriel.objet, r), remplirModele(etat.parametres.courriel.message, r)), '_blank', 'noopener');
@@ -1929,7 +1707,7 @@ function majBandeaux() {
     html += `<div class="bandeau erreur"><span>📲 <b>Installez d'abord l'application :</b> touchez le bouton Partager de Safari (carré avec une flèche), puis « Sur l'écran d'accueil ». Ouvrez ensuite l'app depuis son icône et faites-y votre travail. Les données saisies ici, dans Safari, ne seront pas reprises par l'app.</span></div>`;
   }
   if (autreOngletOuvert) html += `<div class="bandeau erreur"><span>⚠ L'application est ouverte dans plus d'un onglet. Pour ne rien perdre, fermez les autres onglets, puis appuyez sur F5 dans celui-ci.</span></div>`;
-  if (etat.recus.length || etat.clients.length || etat.seances.length) {
+  if (etat.recus.length || etat.clients.length) {
     const j = joursDepuis(etat.derniereSauvegarde);
     if (j === null) html += `<div class="bandeau avert"><span>💾 Vous n'avez encore jamais sauvegardé vos données dans un fichier.</span><button class="btn principal petit" data-action="sauvegarder">Sauvegarder maintenant</button></div>`;
     else if (j > JOURS_RAPPEL_SAUVEGARDE) html += `<div class="bandeau avert"><span>💾 Votre dernière sauvegarde date de ${j} jours.</span><button class="btn principal petit" data-action="sauvegarder">Sauvegarder maintenant</button></div>`;
@@ -1937,6 +1715,7 @@ function majBandeaux() {
   const manque = [];
   if (!p.praticien.nom) manque.push('votre nom et vos coordonnées (ou restaurez une sauvegarde)');
   if (!p.praticien.telephone) manque.push('votre téléphone');
+  if (!p.praticien.membre) manque.push('votre numéro de membre AMPQ');
   if (!p.signature) manque.push('votre signature');
   if (p.taxes.actives && !p.taxes.noTps) manque.push('votre numéro de TPS');
   if (p.taxes.actives && !p.taxes.noTvq) manque.push('votre numéro de TVQ');
@@ -1944,17 +1723,14 @@ function majBandeaux() {
   $('#bandeaux').innerHTML = html;
 }
 function majBarre() {
-  $('#logo-barre').src = etat.parametres.logo || LOGO_CPMDQ;
   $('#marque-nom').textContent = etat.parametres.praticien.nom;
 }
 
 /* =========================================================================
-   10. ÉCRAN « NOUVEAU REÇU / SÉANCE »
+   10. ÉCRAN « NOUVEAU REÇU »
    ========================================================================= */
-// lignes : séances affichées dans le formulaire
-//   { cle, seanceId (null si nouvelle), inclure, date, duree, montant (texte), montantModifie, mode }
-const formulaire = { clientId: null, lignes: [], profil: null };
-let modeRecu = 'saisie';
+const formulaire = { clientId: null, montantModifie: false };
+let modeRecu = 'saisie';            // 'saisie' (formulaire) ou 'emis' (reçu créé)
 let recuAffiche = null;
 let recuDepuisHistorique = false;
 let indexResultat = 0;
@@ -1963,30 +1739,45 @@ function modeParDefaut() {
   const modes = etat.parametres.modesPaiement;
   return modes.includes(etat.preferences.dernierModePaiement) ? etat.preferences.dernierModePaiement : modes[0];
 }
-function nouvelleLigne(date = aujourdhuiISO()) {
-  const duree = etat.parametres.dureeDefaut;
-  return { cle: uid(), seanceId: null, inclure: true, date, duree, montant: montantSaisie(montantSelonDuree(duree)), montantModifie: false, mode: modeParDefaut() };
+function remplirModes() {
+  const zone = $('#f-modes');
+  const coche = $('input[name=mode]:checked', zone)?.value || modeParDefaut();
+  zone.innerHTML = etat.parametres.modesPaiement.map((m) => `<label><input type="radio" name="mode" value="${esc(m)}"><span>${esc(m)}</span></label>`).join('');
+  const aCocher = $$('input[name=mode]', zone).find((i) => i.value === coche) || $('input[name=mode]', zone);
+  if (aCocher) aCocher.checked = true;
+}
+function modePaiementChoisi() { return $('input[name=mode]:checked')?.value || ''; }
+function interventionChoisie() {
+  const type = $('input[name=intervention]:checked')?.value || 'massage';
+  return { type, autre: type === 'autre' ? $('#f-autre').value.trim() : '' };
 }
 
 function reinitialiserFormulaire() {
-  Object.assign(formulaire, { clientId: null, lignes: [], profil: null });
+  const p = etat.parametres;
+  Object.assign(formulaire, { clientId: null, montantModifie: false });
   modeRecu = 'saisie'; recuAffiche = null; recuDepuisHistorique = false;
   $('#f-client-recherche').value = '';
   $('#f-client-resultats').hidden = true;
   $('#f-paye-par').value = '';
-  $('#f-probleme').value = '';
+  $('#f-date').value = aujourdhuiISO();
+  $('#f-duree').value = p.dureeDefaut;
+  $('#f-montant').value = montantSaisie(montantSelonDuree(p.dureeDefaut));
+  $('input[name=intervention][value=massage]').checked = true;
+  $('#f-autre').value = ''; $('#f-autre').hidden = true;
+  $('#f-modes').innerHTML = '';
+  remplirModes();
   $('#f-erreur').hidden = true;
   $('#panneau-saisie').hidden = false;
   $('#panneau-emis').hidden = true;
   afficherClientChoisi();
+  majDetailMontant();
   rafraichirApercu();
 }
+/** Après un changement de paramètres : modes de paiement, montant calculé et aperçu à jour. */
 function rafraichirFormulaireSelonParametres() {
-  for (const l of formulaire.lignes) {
-    if (!l.montantModifie && !l.seanceId) l.montant = montantSaisie(montantSelonDuree(l.duree));
-    if (!etat.parametres.modesPaiement.includes(l.mode)) l.mode = modeParDefaut();
-  }
-  if (formulaire.clientId) { rendreLignes(); rendreClinique(); }
+  remplirModes();
+  if (!formulaire.montantModifie) $('#f-montant').value = montantSaisie(montantSelonDuree($('#f-duree').value));
+  majDetailMontant();
   rafraichirApercu();
 }
 
@@ -1997,39 +1788,31 @@ function afficherClientChoisi() {
   const carte = $('#f-client-carte');
   carte.hidden = !c;
   if (!c) return;
+  const adr = lignesAdresse(c);
   carte.innerHTML = `
     <div class="nom">${esc(nomComplet(c))}</div>
-    ${c.dateNaissance ? 'Né(e) le ' + dateLongue(c.dateNaissance) : '<span class="manque">⚠ Date de naissance manquante</span>'}
-    ${c.noPolice ? ' · Police : ' + esc(c.noPolice) : ''}<br>
-    ${c.courriel ? '✉ ' + esc(c.courriel) : '<span class="manque">Aucun courriel</span>'}${c.cellulaire ? ' · 📱 ' + esc(c.cellulaire) : ''}
+    ${adr.length ? adr.map(esc).join('<br>') : '<span class="manque">⚠ Adresse manquante</span>'}<br>
+    ${c.cellulaire ? '📞 ' + esc(c.cellulaire) + ' · ' : ''}${c.courriel ? '✉ ' + esc(c.courriel) : '<span class="manque">Aucun courriel</span>'}
     <div class="actions"><button type="button" class="btn lien petit" data-action="modifier-client-form">Modifier ce client</button>
-    <button type="button" class="btn lien petit" data-action="changer-client">Changer de patient</button></div>`;
+    <button type="button" class="btn lien petit" data-action="changer-client">Changer de client</button></div>`;
 }
 
 function choisirClient(id) {
   const c = clientParId(id);
   if (!c) return;
   formulaire.clientId = id;
-  formulaire.profil = profilClient(c);
-  const attente = seancesEnAttente(id);
-  formulaire.lignes = attente.map((s) => ({ cle: uid(), seanceId: s.id, inclure: true, date: s.date, duree: s.duree, montant: montantSaisie(s.montant), montantModifie: true, mode: s.modePaiement }));
-  if (!attente.some((s) => s.date === aujourdhuiISO())) formulaire.lignes.push(nouvelleLigne());
   $('#f-paye-par').value = c.payeurHabituel || '';
-  $('#f-probleme').value = formulaire.profil.problemeSante || '';
   $('#f-client-recherche').value = '';
   $('#f-client-resultats').hidden = true;
   $('#f-erreur').hidden = true;
-  $('#f-clinique-details').open = false;
   afficherClientChoisi();
-  rendreLignes();
-  rendreClinique();
   rafraichirApercu();
 }
 
 function filtrerClients(texte) {
   const mots = cle(texte).split(/\s+/).filter(Boolean);
   return etat.clients
-    .filter((c) => { const h = cle([c.prenom, c.nom, c.courriel, c.cellulaire].join(' ')); return mots.every((m) => h.includes(m)); })
+    .filter((c) => { const h = cle([c.prenom, c.nom, c.courriel, c.cellulaire, c.ville].join(' ')); return mots.every((m) => h.includes(m)); })
     .sort((a, b) => cle(a.nom + ' ' + a.prenom).localeCompare(cle(b.nom + ' ' + b.prenom)));
 }
 function majResultatsClients() {
@@ -2037,10 +1820,8 @@ function majResultatsClients() {
   const boite = $('#f-client-resultats');
   if (!texte) { boite.hidden = true; return; }
   const res = filtrerClients(texte).slice(0, 8);
-  boite.innerHTML = res.map((c) => {
-    const n = seancesEnAttente(c.id).length;
-    return `<button type="button" data-id="${c.id}"><b>${esc(nomComplet(c))}</b><small>${c.dateNaissance ? 'né(e) le ' + dateLongue(c.dateNaissance) : esc(c.courriel || '')}${n ? ` · ${pluriel(n, 'séance')} en attente de reçu` : ''}</small></button>`;
-  }).join('') + `<button type="button" class="creer" data-creer="1">+ Créer le client « ${esc(texte)} »</button>`;
+  boite.innerHTML = res.map((c) => `<button type="button" data-id="${c.id}"><b>${esc(nomComplet(c))}</b><small>${esc(lignesAdresse(c).join(', ') || c.courriel || c.cellulaire || '')}</small></button>`).join('')
+    + `<button type="button" class="creer" data-creer="1">+ Créer le client « ${esc(texte)} »</button>`;
   indexResultat = 0;
   marquerResultatActif();
   boite.hidden = false;
@@ -2052,68 +1833,17 @@ function creerClientDepuisRecherche() {
   ouvrirDialogueClient({ prenom: morceaux[0] || '', nom: morceaux.slice(1).join(' ') }, (c) => choisirClient(c.id));
 }
 
-/* --- Lignes de séances --- */
-function rendreLignes() {
-  const modes = etat.parametres.modesPaiement;
-  const enAttente = formulaire.lignes.filter((l) => l.seanceId).length;
-  $('#f-seances-aide').textContent = enAttente
-    ? `${pluriel(enAttente, 'séance')} en attente de reçu ${enAttente > 1 ? 'ont été ajoutées' : 'a été ajoutée'} automatiquement. Décochez celles à ne pas inclure.`
-    : 'Ajoutez une ligne par visite. Le montant se calcule selon la durée et reste modifiable.';
-  $('#f-seances').innerHTML = formulaire.lignes.map((l) => `
-    <div class="seance-ligne${l.inclure ? '' : ' exclue'}" data-cle="${l.cle}">
-      <input type="checkbox" data-champ="inclure" ${l.inclure ? 'checked' : ''} title="Inclure dans ce reçu">
-      <input type="date" data-champ="date" value="${esc(l.date)}">
-      <input type="number" data-champ="duree" value="${esc(l.duree)}" min="5" step="5" list="liste-durees" title="Durée en minutes">
-      <input type="text" data-champ="montant" value="${esc(l.montant)}" inputmode="decimal" title="Montant en $">
-      <select data-champ="mode">${[...new Set([...modes, l.mode].filter(Boolean))].map((m) => `<option ${m === l.mode ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select>
-      <button type="button" class="retirer" data-action="retirer" title="${l.seanceId ? 'Retirer de ce reçu (la séance reste en attente)' : 'Supprimer cette ligne'}">×</button>
-      ${l.seanceId ? '<div class="seance-note">Séance déjà enregistrée, en attente de reçu</div>' : ''}
-    </div>`).join('') + '<datalist id="liste-durees"><option value="60"><option value="90"><option value="120"></datalist>';
-  majTotalSeances();
-}
-function lignesIncluses() { return formulaire.lignes.filter((l) => l.inclure); }
-function majTotalSeances() {
-  const lignes = lignesIncluses();
-  const total = somme(lignes, (l) => lireNombre(l.montant));
+function majDetailMontant() {
   const t = etat.parametres.taxes;
-  const m = calculerMontants(total, t);
-  $('#f-total-libelle').textContent = `${pluriel(lignes.length, 'séance')} sur ce reçu`;
-  $('#f-total').textContent = argent(m.total);
-  $('#f-total-detail').textContent = !t.actives ? `Tarif : ${argent(etat.parametres.tarifHoraire)} de l'heure.`
-    : t.incluses ? `Taxes incluses : TPS ${argent(m.tps)} · TVQ ${argent(m.tvq)} · avant taxes ${argent(m.sousTotal)}. Tarif : ${argent(etat.parametres.tarifHoraire)} de l'heure.`
-    : `Sous-total ${argent(m.sousTotal)} + TPS ${argent(m.tps)} + TVQ ${argent(m.tvq)}. Tarif : ${argent(etat.parametres.tarifHoraire)} de l'heure.`;
-}
-
-/* --- Renseignements cliniques --- */
-function rendreClinique() {
-  const pf = formulaire.profil, ch = etat.parametres.choix;
-  const groupe = (nom, options, coches) => `<div class="pastilles" data-groupe="${nom}">${[...new Set([...options, ...coches])].map((o) =>
-    `<label><input type="checkbox" value="${esc(o)}" ${coches.includes(o) ? 'checked' : ''}><span>${esc(o)}</span></label>`).join('')}</div>`;
-  const ouiNon = (nom, v, precision) => `
-    <div class="pastilles" data-ouinon="${nom}">
-      <label><input type="radio" name="on-${nom}" value="oui" ${v ? 'checked' : ''}><span>Oui</span></label>
-      <label><input type="radio" name="on-${nom}" value="non" ${!v ? 'checked' : ''}><span>Non</span></label>
-    </div>
-    <input type="text" data-precision="${nom}" placeholder="Précisez" value="${esc(precision)}" ${v ? '' : 'hidden'} style="grid-column:1/-1">`;
-  $('#f-clinique').innerHTML = `
-    <div class="question"><span class="texte">Ce cas relève-t-il de la Commission du travail (CNESST)?</span>${ouiNon('cnesst', pf.cnesst, pf.cnesstPrecision)}</div>
-    <div class="question"><span class="texte">La grossesse est-elle la cause de cet état?</span>${ouiNon('grossesse', pf.grossesse, pf.grossessePrecision)}</div>
-    <div class="champ"><span class="etiquette">Examens</span>${groupe('examens', ch.examens, pf.examens)}</div>
-    <div class="champ"><span class="etiquette">Traitements</span>${groupe('traitements', ch.traitements, pf.traitements)}</div>
-    <div class="champ"><span class="etiquette">Techniques</span>${groupe('techniques', ch.techniques, pf.techniques)}</div>
-    <div class="champ"><label for="f-autre-technique">Autre technique <span class="facultatif">(précisez)</span></label><input type="text" id="f-autre-technique" value="${esc(pf.autreTechnique)}"></div>`;
-  majResumeClinique();
-}
-function majResumeClinique() {
-  const pf = formulaire.profil;
-  if (!pf) return;
-  const morceaux = [
-    `CNESST : ${pf.cnesst ? 'oui' : 'non'}`, `Grossesse : ${pf.grossesse ? 'oui' : 'non'}`,
-    pf.examens.length ? 'Examens : ' + pf.examens.join(', ') : '',
-    pf.traitements.length ? 'Traitements : ' + pf.traitements.join(', ') : '',
-    (pf.techniques.length || pf.autreTechnique) ? 'Techniques : ' + [...pf.techniques, pf.autreTechnique].filter(Boolean).join(', ') : ''
-  ].filter(Boolean);
-  $('#f-clinique-resume').textContent = morceaux.join(' · ') + ' — cliquez pour modifier';
+  $('#f-montant-etiquette').textContent = !t.actives ? 'Montant' : t.incluses ? 'Montant (taxes incluses)' : 'Montant (avant taxes)';
+  $('#b-recalculer').hidden = !formulaire.montantModifie;
+  const n = lireNombre($('#f-montant').value);
+  const tarif = `Tarif : ${argent(etat.parametres.tarifHoraire)} de l'heure.`;
+  if (isNaN(n) || !t.actives) { $('#f-montant-detail').textContent = tarif; return; }
+  const m = calculerMontants(n, t);
+  $('#f-montant-detail').textContent = t.incluses
+    ? `${tarif} Taxes incluses : TPS ${argent(m.tps)} · TVQ ${argent(m.tvq)} · avant taxes ${argent(m.sousTotal)}`
+    : `${tarif} Sous-total ${argent(m.sousTotal)} + TPS ${argent(m.tps)} + TVQ ${argent(m.tvq)} = ${argent(m.total)}`;
 }
 
 /** Construit le reçu à partir du formulaire (aperçu ou création). */
@@ -2122,104 +1852,59 @@ function construireRecu() {
   const c = clientParId(formulaire.clientId);
   const dateEmission = aujourdhuiISO();
   const num = prochainNumero(dateEmission);
+  const montant = lireNombre($('#f-montant').value);
   const taxes = { ...p.taxes };
-  const profil = formulaire.profil || structuredClone(p.profilDefaut);
-  profil.problemeSante = $('#f-probleme').value.trim();
-  const seances = lignesIncluses().map((l) => ({
-    id: l.seanceId, date: l.date, duree: parseInt(l.duree, 10) || 0,
-    montant: arrondi(lireNombre(l.montant) || 0), modePaiement: l.mode
-  })).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-  const montantSaisi = somme(seances, (s) => s.montant);
   return {
     id: uid(),
     numero: num.numero, annee: num.annee, sequence: num.sequence,
     dateEmission,
-    patient: c ? { id: c.id, prenom: c.prenom, nom: c.nom, dateNaissance: c.dateNaissance || '', noPolice: c.noPolice || '', courriel: c.courriel || '' } : null,
-    assure: c && c.assure && c.assure.nom ? { ...c.assure } : null,
+    date: $('#f-date').value,
+    duree: parseInt($('#f-duree').value, 10) || 0,
+    client: c ? copieClient(c) : null,
     payePar: $('#f-paye-par').value.trim(),
-    clinique: instantaneClinique(profil, p.choix),
-    seances,
+    intervention: interventionChoisie(),
     tarifHoraire: Number(p.tarifHoraire),
-    montantSaisi, ...calculerMontants(montantSaisi, taxes), taxes,
+    montantSaisi: isNaN(montant) ? 0 : arrondi(montant),
+    ...calculerMontants(isNaN(montant) ? 0 : montant, taxes),
+    taxes,
+    modePaiement: modePaiementChoisi(),
     praticien: { ...p.praticien },
     association: { ...p.association },
-    piedDePage: p.piedDePage,
     statut: 'emis', creeLe: maintenantLocal(), duplicatas: [], envois: []
   };
 }
 
-function validerLignes() {
+function validerFormulaire() {
   const erreurs = [];
-  const lignes = lignesIncluses();
-  if (!clientParId(formulaire.clientId)) erreurs.push('Choisissez ou créez le patient.');
-  if (!lignes.length) erreurs.push('Cochez au moins une séance.');
-  lignes.forEach((l, i) => {
-    const n = lignes.length > 1 ? ` (séance ${i + 1})` : '';
-    if (!l.date) erreurs.push(`Indiquez la date${n}.`);
-    if (!(parseInt(l.duree, 10) > 0)) erreurs.push(`Indiquez la durée${n}.`);
-    const m = lireNombre(l.montant);
-    if (isNaN(m) || m <= 0) erreurs.push(`Le montant doit être plus grand que 0, ex. 105,00${n}.`);
-    if (!l.mode) erreurs.push(`Choisissez le mode de paiement${n}.`);
-  });
-  const dates = lignes.map((l) => l.date).filter(Boolean);
-  if (new Set(dates).size !== dates.length) erreurs.push('Deux séances ont la même date. Vérifiez les dates.');
+  if (!clientParId(formulaire.clientId)) erreurs.push('Choisissez ou créez le client.');
+  if (!$('#f-date').value) erreurs.push('Indiquez la date.');
+  const m = lireNombre($('#f-montant').value);
+  if (isNaN(m) || m <= 0) erreurs.push('Le montant doit être un nombre plus grand que 0 (ex. 105,00).');
+  if (!modePaiementChoisi()) erreurs.push('Choisissez le mode de paiement.');
+  const i = interventionChoisie();
+  if (i.type === 'autre' && !i.autre) erreurs.push("Précisez l'intervention (case « autre »).");
   return erreurs;
-}
-function afficherErreurs(erreurs) {
-  const zone = $('#f-erreur');
-  zone.textContent = erreurs.join('\n'); zone.hidden = !erreurs.length;
-  return !erreurs.length;
-}
-
-/** Enregistre (ou met à jour) les séances cochées. Retourne les séances concernées. */
-function enregistrerLignes(recuId) {
-  const c = clientParId(formulaire.clientId);
-  return lignesIncluses().map((l) => {
-    let s = l.seanceId && etat.seances.find((x) => x.id === l.seanceId);
-    const donnees = { date: l.date, duree: parseInt(l.duree, 10), montant: arrondi(lireNombre(l.montant)), modePaiement: l.mode, recuId: recuId || null };
-    if (s) Object.assign(s, donnees);
-    else { s = { id: uid(), clientId: c.id, clientNom: nomComplet(c), ...donnees, creeLe: maintenantLocal() }; etat.seances.push(s); }
-    return s;
-  });
-}
-function memoriserProfil() {
-  const c = clientParId(formulaire.clientId);
-  if (!c || !formulaire.profil) return;
-  c.profil = { ...formulaire.profil, problemeSante: $('#f-probleme').value.trim() };
-  c.payeurHabituel = $('#f-paye-par').value.trim();
-  const dernier = lignesIncluses().slice(-1)[0];
-  if (dernier) etat.preferences.dernierModePaiement = dernier.mode;
 }
 
 async function creerRecu() {
-  if (!afficherErreurs(validerLignes())) return;
+  const erreurs = validerFormulaire();
+  const zone = $('#f-erreur');
+  if (erreurs.length) { zone.textContent = erreurs.join('\n'); zone.hidden = false; return; }
+  zone.hidden = true;
   const c = clientParId(formulaire.clientId);
-  if (!c.dateNaissance) {
-    const continuer = await demander(`La date de naissance de ${nomComplet(c)} n'est pas inscrite.\nLes assureurs la demandent sur le reçu.\n\nCréer le reçu quand même?`, { oui: 'Créer quand même', non: 'Inscrire la date' });
+  if (!c.adresse || !c.ville) {
+    const continuer = await demander(`L'adresse de ${nomComplet(c)} est incomplète.\nElle est demandée sur le reçu.\n\nCréer le reçu quand même?`, { oui: 'Créer quand même', non: "Compléter l'adresse" });
     if (!continuer) { ouvrirDialogueClient(c, () => { afficherClientChoisi(); rafraichirApercu(); }); return; }
   }
   const r = construireRecu();
-  const seances = enregistrerLignes(r.id);
-  r.seances.forEach((s) => { s.id = seances.find((x) => x.date === s.date)?.id || s.id; });
-  memoriserProfil();
   etat.recus.push(r);
   etat.parametres.numerotation.compteurs[r.annee] = r.sequence;
+  etat.preferences.dernierModePaiement = r.modePaiement;
+  c.payeurHabituel = r.payePar;
   await enregistrer();
   afficherRecuEmis(r, false);
   majBandeaux();
   toast(`✓ Reçu ${r.numero} créé et enregistré.`);
-}
-
-async function enregistrerSansRecu() {
-  if (!afficherErreurs(validerLignes())) return;
-  const c = clientParId(formulaire.clientId);
-  const seances = enregistrerLignes(null);
-  memoriserProfil();
-  await enregistrer();
-  const attente = seancesEnAttente(c.id).length;
-  toast(`✓ ${pluriel(seances.length, 'séance')} enregistrée${seances.length > 1 ? 's' : ''} pour ${nomComplet(c)}. En attente de reçu : ${attente}.`, 'ok', 5000);
-  reinitialiserFormulaire();
-  majBandeaux();
 }
 
 function afficherRecuEmis(r, depuisHistorique) {
@@ -2237,9 +1922,9 @@ function majPanneauEmis() {
   const r = recuAffiche;
   if (!r) return;
   const annule = r.statut === 'annule';
-  const resume = `${esc(nomComplet(r.patient))} · ${pluriel(r.seances.length, 'séance')} (${periode(r.seances.map((s) => s.date))}) · ${argent(r.total)}`;
+  const resume = `${esc(nomComplet(r.client))} · ${argent(r.total)} · ${dateLongue(r.date)}`;
   $('#emis-entete').innerHTML = annule
-    ? `<div class="annule-titre">Reçu n° ${esc(r.numero)} — ANNULÉ</div><div class="aide">Annulé le ${esc(dateHeure(r.annuleLe))}. Ses séances sont redevenues « en attente de reçu ».</div>`
+    ? `<div class="annule-titre">Reçu n° ${esc(r.numero)} — ANNULÉ</div><div class="aide">Annulé le ${esc(dateHeure(r.annuleLe))}.</div>`
     : `<div class="${recuDepuisHistorique ? '' : 'succes'}" style="font-size:20px;font-weight:700">${recuDepuisHistorique ? '' : '✓ '}Reçu n° ${esc(r.numero)}${recuDepuisHistorique ? '' : ' créé'}</div><div class="aide">${resume}</div>`;
   const a = courrielDestinataire(r);
   $('#b-courriel').disabled = annule;
@@ -2251,9 +1936,9 @@ function majPanneauEmis() {
     $('#b-courriel').innerHTML = `✉&nbsp; Envoyer par courriel${a ? `<div style="font-size:14px;font-weight:400;opacity:.9">à ${esc(a)}</div>` : ''}`;
   }
   $('#emis-avert-courriel').innerHTML = (!a && !annule)
-    ? `<p class="aide manque">⚠ Aucun courriel au dossier de ce patient. <button type="button" class="btn lien petit" data-action="ajouter-courriel">Ajouter un courriel</button></p>` : '';
+    ? `<p class="aide manque">⚠ Aucun courriel au dossier de ce client. <button type="button" class="btn lien petit" data-action="ajouter-courriel">Ajouter un courriel</button></p>` : '';
   const journal = [];
-  if (r.envois?.length) journal.push('Envoyé par courriel : ' + r.envois.map(dateHeure).join(' · '));
+  if (r.envois?.length) journal.push('Envoyé : ' + r.envois.map(dateHeure).join(' · '));
   if (r.duplicatas?.length) journal.push('Duplicata réémis : ' + r.duplicatas.map(dateHeure).join(' · '));
   $('#emis-journal').innerHTML = journal.map(esc).join('<br>');
   $('#b-annuler-recu').textContent = annule ? 'Rétablir ce reçu' : 'Annuler ce reçu';
@@ -2277,34 +1962,30 @@ function ajusterApercu() {
    11. CARNET DE CLIENTS
    ========================================================================= */
 let apresClient = null;
-const CHAMPS_CLIENT = ['prenom', 'nom', 'dateNaissance', 'noPolice', 'courriel', 'cellulaire', 'payeurHabituel', 'notes',
-  'assure.nom', 'assure.villeProvince', 'assure.employeur', 'assure.occupation', 'assure.telBureau', 'assure.telResidence'];
+const CHAMPS_CLIENT = ['prenom', 'nom', 'adresse', 'ville', 'province', 'codePostal', 'cellulaire', 'courriel', 'payeurHabituel', 'notes'];
 
 function ouvrirDialogueClient(client, apres) {
   apresClient = apres || null;
   const f = $('#form-client');
   f.dataset.id = client?.id || '';
   $('#dlg-client-titre').textContent = client?.id ? 'Modifier le client' : 'Nouveau client';
-  for (const champ of CHAMPS_CLIENT) f.elements[champ].value = lirePropriete(client || {}, champ) ?? '';
-  $('details', f).open = !!(client?.assure?.nom);
+  for (const champ of CHAMPS_CLIENT) f.elements[champ].value = client?.[champ] ?? (champ === 'province' ? 'Québec' : '');
   $('#c-erreur').hidden = true;
   $('#dlg-client').showModal();
-  f.elements[client?.prenom ? (client?.nom ? 'dateNaissance' : 'nom') : 'prenom'].focus();
+  f.elements[client?.prenom ? (client?.nom ? 'adresse' : 'nom') : 'prenom'].focus();
 }
 
 async function enregistrerClient(e) {
   e.preventDefault();
   const f = $('#form-client');
-  const d = { assure: {} };
-  for (const champ of CHAMPS_CLIENT) ecrirePropriete(d, champ, f.elements[champ].value.trim());
+  const d = {};
+  for (const champ of CHAMPS_CLIENT) d[champ] = f.elements[champ].value.trim();
   d.cellulaire = formaterTelephone(d.cellulaire);
-  d.assure.telBureau = formaterTelephone(d.assure.telBureau);
-  d.assure.telResidence = formaterTelephone(d.assure.telResidence);
+  d.codePostal = normaliserCodePostal(d.codePostal);
   const erreurs = [];
   if (!d.prenom) erreurs.push('Le prénom est obligatoire.');
   if (!d.nom) erreurs.push('Le nom est obligatoire.');
   if (d.courriel && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.courriel)) erreurs.push("L'adresse courriel ne semble pas valide.");
-  if (d.dateNaissance && (d.dateNaissance < '1900-01-01' || d.dateNaissance > aujourdhuiISO())) erreurs.push('La date de naissance ne semble pas valide.');
   if (erreurs.length) { $('#c-erreur').textContent = erreurs.join('\n'); $('#c-erreur').hidden = false; return; }
 
   const id = f.dataset.id;
@@ -2312,7 +1993,6 @@ async function enregistrerClient(e) {
   if (id) {
     client = clientParId(id);
     Object.assign(client, d, { modifieLe: maintenantLocal() });
-    etat.seances.filter((s) => s.clientId === id).forEach((s) => { s.clientNom = nomComplet(client); });
   } else {
     const doublon = etat.clients.find((c) => cle(nomComplet(c)) === cle(`${d.prenom} ${d.nom}`));
     if (doublon && !(await demander(`Un client nommé ${nomComplet(doublon)} existe déjà.\n\nCréer quand même un nouveau client avec le même nom?`, { oui: 'Créer quand même' }))) return;
@@ -2332,87 +2012,59 @@ function rendreClients() {
   const texte = $('#c-recherche').value.trim();
   const liste = filtrerClients(texte);
   const stats = {};
-  for (const s of etat.seances) {
-    const st = (stats[s.clientId] ??= { n: 0, dernier: '', attente: 0 });
-    st.n++; if (s.date > st.dernier) st.dernier = s.date; if (!s.recuId) st.attente++;
+  for (const r of etat.recus) {
+    if (!r.client || r.statut === 'annule') continue;
+    const s = (stats[r.client.id] ??= { n: 0, dernier: '' });
+    s.n++; if (r.date > s.dernier) s.dernier = r.date;
   }
   $('#c-resume').textContent = `${pluriel(liste.length, 'client')}${texte ? '' : ' au carnet'}`;
   $('#c-corps').innerHTML = liste.length ? liste.map((c) => {
-    const s = stats[c.id] || { n: 0, dernier: '', attente: 0 };
+    const s = stats[c.id] || { n: 0, dernier: '' };
     return `<tr>
       <td><b>${esc(c.nom)}</b>, ${esc(c.prenom)}</td>
-      <td>${c.dateNaissance ? dateLongue(c.dateNaissance) : '<span class="manque">à inscrire</span>'}</td>
-      <td>${esc(c.courriel)}</td><td>${esc(c.cellulaire)}</td>
+      <td>${c.ville ? esc(c.ville) : '<span class="manque">adresse à inscrire</span>'}</td>
+      <td>${esc(c.cellulaire)}</td><td>${esc(c.courriel)}</td>
       <td class="droite">${s.n}</td><td>${s.dernier ? dateLongue(s.dernier) : ''}</td>
-      <td>${s.attente ? `<span class="badge attente">${pluriel(s.attente, 'séance')}</span>` : ''}</td>
       <td class="actions">
-        <button class="btn principal petit" data-action="recu-client" data-id="${c.id}">${s.attente ? 'Faire le reçu' : 'Nouveau reçu / séance'}</button>
+        <button class="btn principal petit" data-action="recu-client" data-id="${c.id}">Nouveau reçu</button>
         <button class="btn secondaire petit" data-action="modifier-client" data-id="${c.id}">Modifier</button>
         <button class="btn lien petit danger" data-action="supprimer-client" data-id="${c.id}">Supprimer</button>
       </td></tr>`;
-  }).join('') : `<tr><td colspan="8" class="vide-liste">${texte ? 'Aucun client trouvé.' : 'Le carnet est vide. Ajoutez votre premier client avec « + Nouveau client ».'}</td></tr>`;
+  }).join('') : `<tr><td colspan="7" class="vide-liste">${texte ? 'Aucun client trouvé.' : 'Le carnet est vide. Ajoutez votre premier client avec « + Nouveau client ».'}</td></tr>`;
 }
 
 /* =========================================================================
-   12. HISTORIQUE : REÇUS ET SÉANCES
+   12. HISTORIQUE DES REÇUS
    ========================================================================= */
-let listeHistorique = 'recus';
-
-function filtresHistorique() {
-  return { mots: cle($('#h-recherche').value).split(/\s+/).filter(Boolean), annee: $('#h-annee').value, du: $('#h-du').value, au: $('#h-au').value, statut: $('#h-statut').value };
-}
 function recusFiltres() {
-  const f = filtresHistorique();
-  return etat.recus.filter((r) => {
-    const dates = r.seances.map((s) => s.date);
-    return (!f.annee || r.annee === f.annee)
-      && (!f.du || dates.some((d) => d >= f.du) || r.dateEmission >= f.du)
-      && (!f.au || dates.some((d) => d <= f.au) || r.dateEmission <= f.au)
-      && f.mots.every((m) => cle([r.numero, r.patient?.prenom, r.patient?.nom, r.payePar].join(' ')).includes(m));
-  }).sort((a, b) => (b.annee - a.annee) || (b.sequence - a.sequence));
-}
-function nomSeance(s) { return nomComplet(clientParId(s.clientId)) || s.clientNom || '—'; }
-function seancesFiltrees() {
-  const f = filtresHistorique();
-  return etat.seances.filter((s) =>
-    (!f.annee || s.date.startsWith(f.annee)) && (!f.du || s.date >= f.du) && (!f.au || s.date <= f.au)
-    && (!f.statut || (f.statut === 'attente' ? !s.recuId : !!s.recuId))
-    && f.mots.every((m) => cle([nomSeance(s), recuParId(s.recuId)?.numero].join(' ')).includes(m))
-  ).sort((a, b) => b.date.localeCompare(a.date));
+  const mots = cle($('#h-recherche').value).split(/\s+/).filter(Boolean);
+  const annee = $('#h-annee').value, du = $('#h-du').value, au = $('#h-au').value;
+  return etat.recus.filter((r) =>
+    (!annee || r.annee === annee) && (!du || r.date >= du) && (!au || r.date <= au)
+    && mots.every((m) => cle([r.numero, r.client?.prenom, r.client?.nom, r.payePar, r.client?.courriel].join(' ')).includes(m))
+  ).sort((a, b) => (b.annee - a.annee) || (b.sequence - a.sequence));
 }
 function majChoixAnnees() {
   const sel = $('#h-annee'), choix = sel.value;
-  const annees = [...new Set([...etat.recus.map((r) => r.annee), ...etat.seances.map((s) => s.date.slice(0, 4))])].sort().reverse();
+  const annees = [...new Set(etat.recus.map((r) => r.annee))].sort().reverse();
   sel.innerHTML = '<option value="">Toutes</option>' + annees.map((a) => `<option>${a}</option>`).join('');
   sel.value = annees.includes(choix) ? choix : '';
 }
-function taxesDeSeance(s) {
-  const r = recuParId(s.recuId);
-  return calculerMontants(s.montant, r ? r.taxes : etat.parametres.taxes);
-}
-
 function rendreHistorique() {
   majChoixAnnees();
-  $$('.sous-onglets button').forEach((b) => b.classList.toggle('actif', b.dataset.liste === listeHistorique));
-  $('#h-statut-zone').hidden = listeHistorique !== 'seances';
-  $('#h-recherche').placeholder = listeHistorique === 'recus' ? 'Rechercher un patient ou un numéro de reçu…' : 'Rechercher un patient ou un numéro de reçu…';
-  if (listeHistorique === 'recus') rendreListeRecus(); else rendreListeSeances();
-}
-function rendreListeRecus() {
   const liste = recusFiltres();
   const valides = liste.filter((r) => r.statut !== 'annule');
   const nbAnnules = liste.length - valides.length;
-  $('#h-resume').textContent = `${pluriel(liste.length, 'reçu')} · ${pluriel(somme(valides, (r) => r.seances.length), 'séance')} · Total : ${argent(somme(valides, (r) => r.total))}`
+  $('#h-resume').textContent = `${pluriel(liste.length, 'reçu')} · Total : ${argent(somme(valides, (r) => r.total))}`
     + ` (TPS ${argent(somme(valides, (r) => r.tps))} · TVQ ${argent(somme(valides, (r) => r.tvq))})`
     + (nbAnnules ? ` · ${nbAnnules} annulé${nbAnnules > 1 ? 's' : ''} (non comptés)` : '');
-  $('#h-tete').innerHTML = '<tr><th>N°</th><th>Émis le</th><th>Patient</th><th>Séances</th><th class="droite">Total</th><th>Statut</th><th></th></tr>';
   $('#h-corps').innerHTML = liste.length ? liste.map((r) => `
     <tr class="${r.statut === 'annule' ? 'annule' : ''}">
       <td><b>${esc(r.numero)}</b></td>
-      <td>${dateLongue(r.dateEmission)}</td>
-      <td>${esc(nomComplet(r.patient))}${r.payePar ? `<br><small style="color:#777">payé par ${esc(r.payePar)}</small>` : ''}</td>
-      <td>${r.seances.length} · ${esc(periode(r.seances.map((s) => s.date)))}</td>
+      <td>${dateLongue(r.date)}</td>
+      <td>${esc(nomComplet(r.client))}${r.payePar ? `<br><small style="color:#777">payé par ${esc(r.payePar)}</small>` : ''}</td>
       <td class="droite">${argent(r.total)}</td>
+      <td>${esc(r.modePaiement)}</td>
       <td>${r.statut === 'annule' ? '<span class="badge annule">Annulé</span>' : '<span class="badge emis">Émis</span>'}
           ${r.envois?.length ? ' <span class="badge envoye" title="' + esc(r.envois.map(dateHeure).join(', ')) + '">✉ envoyé</span>' : ''}</td>
       <td class="actions">
@@ -2423,26 +2075,6 @@ function rendreListeRecus() {
     </tr>`).join('')
     : `<tr><td colspan="7" class="vide-liste">${etat.recus.length ? 'Aucun reçu ne correspond à la recherche.' : 'Aucun reçu pour le moment.'}</td></tr>`;
 }
-function rendreListeSeances() {
-  const liste = seancesFiltrees();
-  const attente = liste.filter((s) => !s.recuId);
-  $('#h-resume').textContent = `${pluriel(liste.length, 'séance')} · Total encaissé : ${argent(somme(liste, (s) => s.montant))}`
-    + (attente.length ? ` · ${attente.length} en attente de reçu (${argent(somme(attente, (s) => s.montant))})` : '');
-  $('#h-tete').innerHTML = '<tr><th>Date</th><th>Patient</th><th>Durée</th><th class="droite">Montant</th><th>Paiement</th><th>Reçu</th><th></th></tr>';
-  $('#h-corps').innerHTML = liste.length ? liste.map((s) => {
-    const r = recuParId(s.recuId);
-    return `<tr>
-      <td>${dateLongue(s.date)}</td><td>${esc(nomSeance(s))}</td><td>${s.duree} min</td>
-      <td class="droite">${argent(s.montant)}</td><td>${esc(s.modePaiement)}</td>
-      <td>${r ? `<b>${esc(r.numero)}</b>` : '<span class="badge attente">En attente de reçu</span>'}</td>
-      <td class="actions">${r
-        ? `<button class="btn secondaire petit" data-action="voir" data-id="${r.id}">Ouvrir le reçu</button>`
-        : `<button class="btn principal petit" data-action="faire-recu" data-client="${s.clientId}">Faire le reçu</button>
-           <button class="btn lien petit danger" data-action="supprimer-seance" data-seance="${s.id}">Supprimer</button>`}</td>
-    </tr>`;
-  }).join('') : `<tr><td colspan="7" class="vide-liste">${etat.seances.length ? 'Aucune séance ne correspond à la recherche.' : 'Aucune séance pour le moment.'}</td></tr>`;
-}
-
 function champCSV(v) {
   let s = String(v ?? '');
   if (/^[=+\-@]/.test(s) && !s.startsWith('="')) s = "'" + s;
@@ -2450,25 +2082,20 @@ function champCSV(v) {
 }
 function nbCSV(n) { return arrondi(n || 0).toFixed(2).replace('.', ','); }
 function exporterCSV() {
-  let entetes, lignes, nom;
-  const annee = $('#h-annee').value || 'tous';
-  if (listeHistorique === 'recus') {
-    const liste = recusFiltres().slice().sort((a, b) => (a.annee - b.annee) || (a.sequence - b.sequence));
-    if (!liste.length) { toast('Aucun reçu à exporter.', 'avert'); return; }
-    entetes = ['Numéro', "Date d'émission", 'Patient', 'Date de naissance', 'Payé par', 'Nombre de séances', 'Dates des séances', 'Avant taxes', 'TPS', 'TVQ', 'Total', 'Statut'];
-    lignes = liste.map((r) => [`="${r.numero}"`, r.dateEmission, nomComplet(r.patient), r.patient?.dateNaissance || '', r.payePar,
-      r.seances.length, r.seances.map((s) => s.date).join(', '), nbCSV(r.sousTotal), nbCSV(r.tps), nbCSV(r.tvq), nbCSV(r.total), r.statut === 'annule' ? 'Annulé' : 'Émis']);
-    nom = `Recus_${annee}_export_${aujourdhuiISO()}.csv`;
-  } else {
-    const liste = seancesFiltrees().slice().reverse();
-    if (!liste.length) { toast('Aucune séance à exporter.', 'avert'); return; }
-    entetes = ['Date', 'Patient', 'Durée (min)', 'Montant payé', 'Avant taxes', 'TPS', 'TVQ', 'Mode de paiement', 'Reçu'];
-    lignes = liste.map((s) => { const m = taxesDeSeance(s); const r = recuParId(s.recuId);
-      return [s.date, nomSeance(s), s.duree, nbCSV(m.total), nbCSV(m.sousTotal), nbCSV(m.tps), nbCSV(m.tvq), s.modePaiement, r ? `="${r.numero}"` : 'En attente']; });
-    nom = `Seances_${annee}_export_${aujourdhuiISO()}.csv`;
-  }
+  const liste = recusFiltres().slice().sort((a, b) => (a.annee - b.annee) || (a.sequence - b.sequence));
+  if (!liste.length) { toast('Aucun reçu à exporter.', 'avert'); return; }
+  const entetes = ['Numéro', "Date d'émission", 'Date', 'Client', 'Adresse', 'Ville', 'Province', 'Code postal', 'Tél.', 'Payé par', 'Intervention',
+    'Montant avant taxes', 'TPS', 'TVQ', 'Total', 'Mode de paiement', 'Statut'];
+  const lignes = liste.map((r) => {
+    const c = r.client || {};
+    return [`="${r.numero}"`, r.dateEmission, r.date, nomComplet(c), c.adresse, c.ville, c.province, c.codePostal, c.cellulaire, r.payePar,
+      r.intervention?.type === 'autre' ? 'Autre : ' + r.intervention.autre : 'Massage thérapeutique',
+      nbCSV(r.sousTotal), nbCSV(r.tps), nbCSV(r.tvq), nbCSV(r.total), r.modePaiement, r.statut === 'annule' ? 'Annulé' : 'Émis'];
+  });
   const csv = '﻿' + [entetes, ...lignes].map((l) => l.map(champCSV).join(';')).join('\r\n');
-  livrerFichier(new Blob([csv], { type: 'text/csv;charset=utf-8' }), nom, 'text/csv').then((ok) => ok && toast(`Export CSV : ${pluriel(lignes.length, 'ligne')}.`));
+  const annee = $('#h-annee').value || 'tous';
+  livrerFichier(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `Recus_${annee}_export_${aujourdhuiISO()}.csv`, 'text/csv')
+    .then((ok) => ok && toast(`Export CSV : ${pluriel(lignes.length, 'reçu')}.`));
 }
 
 /* =========================================================================
@@ -2485,7 +2112,6 @@ function rendreParametres() {
     else if (type === 'nombre') el.value = String(v ?? '').replace('.', ',');
     else el.value = v ?? '';
   }
-  $('#p-logo-vignette').innerHTML = p.logo ? `<img src="${p.logo}" alt="">` : 'Aucun logo';
   $('#p-signature-vignette').innerHTML = p.signature ? `<img src="${p.signature}" alt="">` : 'Aucune signature';
   $('#n-annee').value = $('#n-annee').value || new Date().getFullYear();
   majNumerotationAffichee();
@@ -2524,6 +2150,7 @@ async function changerParametre(el) {
     if (isNaN(valeur) || valeur < 0) { toast('Entrez un nombre valide (ex. 105 ou 9,975).', 'erreur'); rendreParametres(); return; }
   } else valeur = el.value.trim();
   if (el.hasAttribute('data-tel')) { valeur = formaterTelephone(valeur); el.value = valeur; }
+  if (el.hasAttribute('data-cp')) { valeur = normaliserCodePostal(valeur); el.value = valeur; }
   ecrirePropriete(etat.parametres, chemin, valeur);
   await enregistrer();
   toast('✓ Paramètre enregistré.', 'ok', 1800);
@@ -2660,7 +2287,7 @@ async function sauvegarder() {
   enregistrer();
   majBandeaux();
   if (!$('#vue-parametres').hidden) rendreParametres();
-  toast(`💾 Sauvegarde téléchargée (${pluriel(etat.clients.length, 'client')}, ${pluriel(etat.seances.length, 'séance')}, ${pluriel(etat.recus.length, 'reçu')}). ${MODE_PARTAGE ? 'Gardez-en une copie dans iCloud Drive.' : 'Copiez-la sur une clé USB.'}`, 'ok', 6000);
+  toast(`💾 Sauvegarde téléchargée (${pluriel(etat.clients.length, 'client')}, ${pluriel(etat.recus.length, 'reçu')}). ${MODE_PARTAGE ? 'Gardez-en une copie dans iCloud Drive.' : 'Copiez-la sur une clé USB.'}`, 'ok', 6000);
 }
 async function restaurer(fichier) {
   let e;
@@ -2673,7 +2300,7 @@ async function restaurer(fichier) {
     return;
   }
   const ok = await demander(
-    `Restaurer la sauvegarde « ${fichier.name} »?\n\nElle contient ${pluriel(e.clients.length, 'client')}, ${pluriel((e.seances || []).length, 'séance')} et ${pluriel(e.recus.length, 'reçu')}.\n`
+    `Restaurer la sauvegarde « ${fichier.name} »?\n\nElle contient ${pluriel(e.clients.length, 'client')} et ${pluriel(e.recus.length, 'reçu')}.\n`
     + `Toutes les données actuelles seront remplacées.`, { oui: 'Restaurer', danger: true });
   if (!ok) return;
   etat = fusionner(structuredClone(DEFAUTS), e);
@@ -2683,11 +2310,11 @@ async function restaurer(fichier) {
 }
 async function effacerDonnees(tout) {
   const message = tout
-    ? "Tout effacer : clients, séances, reçus ET paramètres (coordonnées, signature, tarif…).\n\nConseil : faites d'abord une sauvegarde.\n\nCette action est définitive. Pour confirmer, tapez EFFACER."
-    : `Effacer ${pluriel(etat.recus.length, 'reçu')}, ${pluriel(etat.seances.length, 'séance')} et ${pluriel(etat.clients.length, 'client')}. Vos paramètres sont conservés et la numérotation repart à 0001.\n\nCette action est définitive. Pour confirmer, tapez EFFACER.`;
+    ? "Tout effacer : clients, reçus ET paramètres (coordonnées, signature, tarif…).\n\nConseil : faites d'abord une sauvegarde.\n\nCette action est définitive. Pour confirmer, tapez EFFACER."
+    : `Effacer ${pluriel(etat.recus.length, 'reçu')} et ${pluriel(etat.clients.length, 'client')}. Vos paramètres sont conservés et la numérotation repart à 0001.\n\nCette action est définitive. Pour confirmer, tapez EFFACER.`;
   if (!(await demander(message, { oui: 'Effacer', danger: true, saisie: 'EFFACER' }))) return;
   if (tout) etat = structuredClone(DEFAUTS);
-  else { etat.recus = []; etat.seances = []; etat.clients = []; etat.parametres.numerotation.compteurs = {}; etat.derniereSauvegarde = null; }
+  else { etat.recus = []; etat.clients = []; etat.parametres.numerotation.compteurs = {}; etat.derniereSauvegarde = null; }
   await enregistrer();
   reinitialiserFormulaire(); majBarre(); majBandeaux(); rendreParametres();
   toast('Données effacées.');
@@ -2707,7 +2334,7 @@ function brancherEvenements() {
     if (a === 'parametres') afficherVue('parametres');
   });
 
-  // --- Choix du patient
+  // --- Choix du client
   const recherche = $('#f-client-recherche');
   recherche.addEventListener('input', majResultatsClients);
   recherche.addEventListener('keydown', (e) => {
@@ -2736,55 +2363,27 @@ function brancherEvenements() {
     if (a === 'modifier-client-form') ouvrirDialogueClient(clientParId(formulaire.clientId));
   });
 
-  // --- Lignes de séances
-  const zoneSeances = $('#f-seances');
-  zoneSeances.addEventListener('input', (e) => {
-    const el = e.target, ligneEl = el.closest('.seance-ligne');
-    if (!ligneEl || !el.dataset.champ) return;
-    const l = formulaire.lignes.find((x) => x.cle === ligneEl.dataset.cle);
-    const champ = el.dataset.champ;
-    if (champ === 'inclure') { l.inclure = el.checked; ligneEl.classList.toggle('exclue', !l.inclure); }
-    else l[champ] = el.value;
-    if (champ === 'montant') l.montantModifie = true;
-    if (champ === 'duree' && !l.montantModifie) { l.montant = montantSaisie(montantSelonDuree(l.duree)); $('[data-champ=montant]', ligneEl).value = l.montant; }
-    majTotalSeances(); rafraichirApercu();
+  // --- Montant, date, paiement, intervention
+  $('#f-duree').addEventListener('input', () => {
+    if (!formulaire.montantModifie) $('#f-montant').value = montantSaisie(montantSelonDuree($('#f-duree').value));
+    majDetailMontant(); rafraichirApercu();
   });
-  zoneSeances.addEventListener('change', (e) => {
-    if (e.target.dataset.champ === 'montant') { const n = lireNombre(e.target.value); if (!isNaN(n)) { e.target.value = montantSaisie(n); e.target.dispatchEvent(new Event('input', { bubbles: true })); } }
+  $('#f-montant').addEventListener('input', () => { formulaire.montantModifie = true; majDetailMontant(); rafraichirApercu(); });
+  $('#f-montant').addEventListener('blur', () => { const n = lireNombre($('#f-montant').value); if (!isNaN(n)) $('#f-montant').value = montantSaisie(n); });
+  $('#b-recalculer').addEventListener('click', () => {
+    formulaire.montantModifie = false;
+    $('#f-montant').value = montantSaisie(montantSelonDuree($('#f-duree').value));
+    majDetailMontant(); rafraichirApercu();
   });
-  zoneSeances.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-action=retirer]');
-    if (!b) return;
-    const cleLigne = b.closest('.seance-ligne').dataset.cle;
-    formulaire.lignes = formulaire.lignes.filter((x) => x.cle !== cleLigne);
-    rendreLignes(); rafraichirApercu();
+  $('#f-intervention').addEventListener('change', () => {
+    const autre = interventionChoisie().type === 'autre';
+    $('#f-autre').hidden = !autre;
+    if (autre) $('#f-autre').focus();
+    rafraichirApercu();
   });
-  $('#b-ajouter-seance').addEventListener('click', () => {
-    const dates = formulaire.lignes.map((l) => l.date);
-    formulaire.lignes.push(nouvelleLigne(dates.includes(aujourdhuiISO()) ? '' : aujourdhuiISO()));
-    rendreLignes(); rafraichirApercu();
-    const derniere = $$('#f-seances .seance-ligne').pop();
-    $('[data-champ=date]', derniere)?.focus();
-  });
-
-  // --- Renseignements cliniques
-  $('#f-clinique').addEventListener('change', (e) => {
-    const pf = formulaire.profil, el = e.target;
-    const groupe = el.closest('[data-groupe]')?.dataset.groupe;
-    if (groupe) pf[groupe] = $$('input:checked', el.closest('[data-groupe]')).map((i) => i.value);
-    const on = el.closest('[data-ouinon]')?.dataset.ouinon;
-    if (on) { pf[on] = el.value === 'oui'; $(`[data-precision=${on}]`).hidden = !pf[on]; }
-    majResumeClinique(); rafraichirApercu();
-  });
-  $('#f-clinique').addEventListener('input', (e) => {
-    const pf = formulaire.profil, el = e.target;
-    if (el.dataset.precision) pf[el.dataset.precision + 'Precision'] = el.value.trim();
-    if (el.id === 'f-autre-technique') pf.autreTechnique = el.value.trim();
-    majResumeClinique(); rafraichirApercu();
-  });
-  for (const id of ['#f-paye-par', '#f-probleme']) $(id).addEventListener('input', rafraichirApercu);
+  for (const id of ['#f-date', '#f-paye-par', '#f-autre']) $(id).addEventListener('input', rafraichirApercu);
+  $('#f-modes').addEventListener('change', rafraichirApercu);
   $('#b-creer').addEventListener('click', creerRecu);
-  $('#b-sans-recu').addEventListener('click', enregistrerSansRecu);
 
   // --- Reçu émis
   $('#b-courriel').addEventListener('click', () => envoyerRecu(recuAffiche, $('#chk-duplicata').checked));
@@ -2797,51 +2396,36 @@ function brancherEvenements() {
   $('#b-retour-historique').addEventListener('click', () => { reinitialiserFormulaire(); afficherVue('historique'); });
   $('#emis-avert-courriel').addEventListener('click', (e) => {
     if (e.target.closest('[data-action=ajouter-courriel]')) {
-      const c = clientParId(recuAffiche.patient?.id);
+      const c = clientParId(recuAffiche.client?.id);
       if (c) ouvrirDialogueClient(c, () => majPanneauEmis());
       else toast("Ce client n'existe plus dans le carnet.", 'avert');
     }
   });
   $('#b-annuler-recu').addEventListener('click', async () => {
     const r = recuAffiche;
-    const liees = () => etat.seances.filter((s) => r.seances.some((x) => x.id === s.id));
     if (r.statut === 'annule') {
-      const prises = liees().filter((s) => s.recuId && s.recuId !== r.id);
-      if (prises.length) { toast(`Impossible de rétablir : ${pluriel(prises.length, 'séance')} de ce reçu figure${prises.length > 1 ? 'nt' : ''} maintenant sur un autre reçu.`, 'erreur', 7000); return; }
       if (!(await demander(`Rétablir le reçu ${r.numero}?`, { oui: 'Rétablir' }))) return;
       r.statut = 'emis'; delete r.annuleLe;
-      liees().forEach((s) => { s.recuId = r.id; });
     } else {
-      if (!(await demander(`Annuler le reçu ${r.numero}?\n\nIl restera dans l'historique, marqué « ANNULÉ », et ne sera plus compté dans les totaux. Son numéro ne sera pas réutilisé.\nSes séances redeviendront « en attente de reçu » : vous pourrez les mettre sur un nouveau reçu corrigé.`, { oui: 'Annuler le reçu', non: 'Garder', danger: true }))) return;
+      if (!(await demander(`Annuler le reçu ${r.numero}?\n\nIl restera dans l'historique, marqué « ANNULÉ », et ne sera plus compté dans les totaux. Son numéro ne sera pas réutilisé.\n\nPour corriger une erreur : annulez-le, puis créez un nouveau reçu.`, { oui: 'Annuler le reçu', non: 'Garder', danger: true }))) return;
       r.statut = 'annule'; r.annuleLe = maintenantLocal();
-      liees().forEach((s) => { if (s.recuId === r.id) s.recuId = null; });
     }
     await enregistrer();
     afficherRecuEmis(r, true);
   });
 
   // --- Historique
-  $$('.sous-onglets button').forEach((b) => b.addEventListener('click', () => { listeHistorique = b.dataset.liste; rendreHistorique(); }));
-  for (const id of ['#h-recherche', '#h-annee', '#h-du', '#h-au', '#h-statut']) $(id).addEventListener('input', rendreHistorique);
-  $('#h-effacer').addEventListener('click', () => { for (const id of ['#h-recherche', '#h-annee', '#h-du', '#h-au', '#h-statut']) $(id).value = ''; rendreHistorique(); });
+  for (const id of ['#h-recherche', '#h-annee', '#h-du', '#h-au']) $(id).addEventListener('input', rendreHistorique);
+  $('#h-effacer').addEventListener('click', () => { for (const id of ['#h-recherche', '#h-annee', '#h-du', '#h-au']) $(id).value = ''; rendreHistorique(); });
   $('#b-export-csv').addEventListener('click', exporterCSV);
-  $('#h-corps').addEventListener('click', async (e) => {
+  $('#h-corps').addEventListener('click', (e) => {
     const b = e.target.closest('[data-action]');
     if (!b) return;
-    const a = b.dataset.action;
-    if (a === 'faire-recu') { reinitialiserFormulaire(); choisirClient(b.dataset.client); afficherVue('recu'); return; }
-    if (a === 'supprimer-seance') {
-      const s = etat.seances.find((x) => x.id === b.dataset.seance);
-      if (!s || !(await demander(`Supprimer la séance du ${dateLongue(s.date)} (${nomSeance(s)}, ${argent(s.montant)})?`, { oui: 'Supprimer', danger: true }))) return;
-      etat.seances = etat.seances.filter((x) => x !== s);
-      await enregistrer(); rendreHistorique(); toast('Séance supprimée.');
-      return;
-    }
     const r = recuParId(b.dataset.id);
     if (!r) return;
-    if (a === 'voir') afficherRecuEmis(r, true);
-    if (a === 'pdf') pdfRecu(r);
-    if (a === 'courriel') envoyerRecu(r, false);
+    if (b.dataset.action === 'voir') afficherRecuEmis(r, true);
+    if (b.dataset.action === 'pdf') pdfRecu(r);
+    if (b.dataset.action === 'courriel') envoyerRecu(r, false);
   });
 
   // --- Clients
@@ -2855,35 +2439,30 @@ function brancherEvenements() {
     if (b.dataset.action === 'modifier-client') ouvrirDialogueClient(c);
     if (b.dataset.action === 'recu-client') { reinitialiserFormulaire(); choisirClient(c.id); afficherVue('recu'); }
     if (b.dataset.action === 'supprimer-client') {
-      if (etat.seances.some((s) => s.clientId === c.id)) { toast(`${nomComplet(c)} a des séances enregistrées : ce client ne peut pas être supprimé.`, 'avert', 6000); return; }
-      if (!(await demander(`Supprimer ${nomComplet(c)} du carnet?`, { oui: 'Supprimer', danger: true }))) return;
+      if (!(await demander(`Supprimer ${nomComplet(c)} du carnet?\n\nSes reçus déjà émis restent dans l'historique.`, { oui: 'Supprimer', danger: true }))) return;
       etat.clients = etat.clients.filter((x) => x.id !== c.id);
+      if (formulaire.clientId === c.id) reinitialiserFormulaire();
       await enregistrer(); rendreClients(); toast('Client supprimé.');
     }
   });
   $('#form-client').addEventListener('submit', enregistrerClient);
-  // Téléphones : tirets ajoutés pendant la frappe, format final en quittant le champ
+  $('#b-client-annuler').addEventListener('click', () => { apresClient = null; $('#dlg-client').close(); });
+  // Téléphones : tirets ajoutés pendant la frappe; format final (et codes postaux) en quittant le champ
   document.addEventListener('input', (e) => {
     const el = e.target;
     if (!el.matches?.('[data-tel]') || !(e.inputType || '').startsWith('insert')) return;
-    if (el.selectionStart !== el.value.length) return;                 // on ne touche pas si on corrige au milieu
+    if (el.selectionStart !== el.value.length) return;
     if (/^[\d\s().-]*$/.test(el.value) && el.value.replace(/\D/g, '').length <= 10) el.value = formaterTelephonePartiel(el.value);
   });
-  document.addEventListener('blur', (e) => { if (e.target.matches?.('[data-tel]')) e.target.value = formaterTelephone(e.target.value); }, true);
-  $('#b-client-annuler').addEventListener('click', () => { apresClient = null; $('#dlg-client').close(); });
+  document.addEventListener('blur', (e) => {
+    if (e.target.matches?.('[data-tel]')) e.target.value = formaterTelephone(e.target.value);
+    if (e.target.matches?.('[data-cp]')) e.target.value = normaliserCodePostal(e.target.value);
+  }, true);
 
   // --- Paramètres
   $$('[data-param]').forEach((el) => el.addEventListener('change', () => changerParametre(el)));
   $('#n-annee').addEventListener('input', majNumerotationAffichee);
   $('#b-numerotation').addEventListener('click', appliquerNumerotation);
-  $('#b-logo-choisir').addEventListener('click', () => $('#p-logo-fichier').click());
-  $('#p-logo-fichier').addEventListener('change', async (e) => {
-    const f = e.target.files[0]; e.target.value = '';
-    if (!f) return;
-    try { etat.parametres.logo = await preparerLogo(f); await enregistrer(); rendreParametres(); majBarre(); toast('Logo enregistré.'); }
-    catch (err) { toast(err.message, 'erreur'); }
-  });
-  $('#b-logo-defaut').addEventListener('click', async () => { etat.parametres.logo = LOGO_CPMDQ; await enregistrer(); rendreParametres(); majBarre(); toast('Logo CPMDQ remis.'); });
   $('#b-signature-choisir').addEventListener('click', () => $('#p-signature-fichier').click());
   $('#b-signature-dessiner').addEventListener('click', () => Signature.ouvrir());
   const canevasSig = $('#sig-canevas');
@@ -2956,7 +2535,6 @@ async function demarrer() {
   etat.parametres.praticien.telephone = formaterTelephone(etat.parametres.praticien.telephone);
   for (const c of etat.clients) {
     c.cellulaire = formaterTelephone(c.cellulaire);
-    if (c.assure) { c.assure.telBureau = formaterTelephone(c.assure.telBureau); c.assure.telResidence = formaterTelephone(c.assure.telResidence); }
   }
   if (!charge || migre) await enregistrer();
   try { navigator.storage?.persist?.(); } catch { /* facultatif */ }
